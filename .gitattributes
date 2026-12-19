@@ -1,0 +1,2 @@
+# Store and serve every file exactly as written (no line-ending conversion).
+* -text

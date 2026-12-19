@@ -1,0 +1,2119 @@
+<!DOCTYPE html>
+<!-- Template for docs/index.html (scripts/build_web.py; capstone Decision 17). build_web fills each placeholder (a name in double braces) from
+     config/settings.yaml; edit this file, not docs/index.html, which every run overwrites. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Argonaut · Rare earth trade vulnerability at maritime chokepoints</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg?v=2b5c3ba95c">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=f8e4f2d318">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=ac66636fb1">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<style>
+  :root { --bg: #0b1d2e; }
+  html, body { height: 100%; margin: 0; background: var(--bg); }
+  body { font: 14px/1.4 "DejaVu Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--text); }
+  #map { position: absolute; inset: 0; background: var(--bg); }
+  a { color: var(--route); }
+
+  /* Side panel: open on wide screens, a title bar that expands on narrow ones. */
+  #panel { position: absolute; z-index: 1000; top: 10px; left: 10px; width: 340px;
+           max-height: calc(100% - 20px); display: flex; flex-direction: column;
+           background: var(--bg); background: color-mix(in srgb, var(--bg) 94%, transparent); border: 1px solid var(--grid);
+           border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,.5); }
+  #panel header { display: flex; align-items: flex-start; gap: 8px; padding: 12px 14px 10px; }
+  #panel h1 { flex: 1; margin: 0; font-size: 17px; line-height: 1.25; color: var(--title); }
+  #toggle { flex: none; background: none; border: 1px solid var(--borders); border-radius: 6px;
+            color: var(--text); font: inherit; font-size: 13px; padding: 4px 10px; cursor: pointer; }
+  #panel .body { overflow-y: auto; padding: 0 14px 14px; }
+  #panel.collapsed .body { display: none; }
+  .subtitle { margin: 0 0 6px; color: var(--text); }
+  .meta { margin: 0; color: var(--note); font-size: 12px; }
+  #panel h2 { margin: 14px 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--note); }
+  #panel ul.read { margin: 0; padding-left: 18px; }
+  #panel ul.read li { margin-bottom: 3px; }
+  .kinds { margin: 0; }
+  .kinds div { margin-bottom: 4px; }
+  .kinds b { display: inline-block; min-width: 0; }
+  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+  ol.ranks { list-style: none; margin: 0; padding: 0; }
+  ol.ranks button { display: flex; width: 100%; align-items: center; gap: 8px; padding: 5px 4px;
+                    background: none; border: 0; border-bottom: 1px solid var(--grid); color: var(--text);
+                    font: inherit; text-align: left; cursor: pointer; }
+  ol.ranks button:hover, ol.ranks button:focus-visible { background: var(--grid); }
+  ol.ranks .r { width: 22px; text-align: right; color: var(--note); }
+  ol.ranks .n { flex: 1; }
+  ol.ranks .s { color: var(--note); font-variant-numeric: tabular-nums; }
+  ol.ranks .closed { color: var(--highlight); font-size: 12px; }
+  .note { color: var(--note); font-size: 12px; margin: 8px 0 0; }
+
+  /* Map controls in the house style. */
+  .leaflet-container { font: inherit; }
+  .leaflet-bar a, .box { background: var(--bg); color: var(--text); border-color: var(--grid); }
+  .leaflet-bar a:hover { background: var(--grid); color: var(--title); }
+  .fullscreen a { display: flex; align-items: center; justify-content: center; }
+  .fullscreen svg { width: 16px; height: 16px; display: block; }
+  .box { border: 1px solid var(--grid); border-radius: 6px; padding: 6px 8px; box-shadow: 0 1px 6px rgba(0,0,0,.5); }
+  .scenario button { display: block; width: 100%; margin: 2px 0; padding: 6px 10px; border-radius: 5px;
+                     border: 1px solid var(--borders); background: none; color: var(--text); font: inherit;
+                     font-size: 13px; cursor: pointer; text-align: left; }
+  .scenario button[aria-pressed="true"] { background: var(--highlight); border-color: var(--highlight); color: var(--bg); font-weight: bold; }
+  .legend { font-size: 12px; }
+  .legend .t { color: var(--note); margin-bottom: 3px; }
+  .legend .row { display: flex; align-items: center; gap: 6px; margin: 1px 0; }
+  .legend .row .c { display: flex; justify-content: center; flex: none; }
+  .legend i { display: inline-block; border-radius: 50%; flex: none; box-sizing: border-box; }
+  .legend i.line { border-radius: 2px; }
+  .legend .routes { margin-top: 5px; padding-top: 4px; border-top: 1px solid var(--grid); }
+  .legend .classes { display: flex; flex-wrap: wrap; gap: 2px 6px; }
+  .legend .cls { display: flex; flex-direction: column; align-items: center; }
+  .legend .cls .c { display: flex; align-items: center; }
+  .legend .cls .l { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  /* The legend opens and closes behind a small button: closed at the start on narrow screens and in short wide
+     windows (the script lifts it clear of the scenario switch on narrow screens). */
+  .legend .lt { display: block; width: 100%; padding: 4px 6px; background: none; border: 0; color: var(--text);
+                font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
+  .legend:not(.closed) .lt { margin-bottom: 4px; border-bottom: 1px solid var(--grid); }
+  .legend.closed .lb { display: none; }
+  .legend.closed { padding: 2px; }
+  .rp { max-width: 230px; }
+  /* Zones and gate lines are never tap targets: taps go through to the routes and circles. */
+  .leaflet-zones-pane, .leaflet-zones-pane * { pointer-events: none !important; }
+  /* Flow animation (step 4c): a canvas that taps go through, and its optional frame counter. */
+  .leaflet-flow-pane, .leaflet-flow-pane * { pointer-events: none !important; }
+  /* Country labels (step 4d): never tap targets; each name centred on its point, with a halo in the ocean colour. */
+  .leaflet-labels-pane, .leaflet-labels-pane * { pointer-events: none !important; }
+  .cl span { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); white-space: nowrap;
+             line-height: 1.2; color: var(--label); letter-spacing: .02em;
+             text-shadow: 0 0 2px var(--bg), 0 0 2px var(--bg), 0 0 3px var(--bg); }
+  #fps { position: absolute; z-index: 1500; left: 50%; bottom: 4px; transform: translateX(-50%); padding: 2px 6px;
+         background: var(--bg); color: var(--title); border: 1px solid var(--grid); border-radius: 4px;
+         font: 11px/1.3 monospace; white-space: nowrap; pointer-events: none; }
+  .chk { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .chk[hidden] { display: none; }
+  .flow-key line + line { animation: flow-key linear infinite; }   /* the legend's dashes move as on the map */
+  @keyframes flow-key { to { stroke-dashoffset: var(--period); } }
+  .chk input { width: 18px; height: 18px; margin: 0; accent-color: var(--highlight); cursor: pointer; }
+  .rp b { color: var(--title); }
+  .leaflet-control-attribution { background: var(--bg) !important; background: color-mix(in srgb, var(--bg) 80%, transparent) !important; color: var(--note); }
+  .leaflet-control-attribution a { color: var(--note); }
+
+  /* Chokepoint circles: the icon is the tap target, the inner span the visible circle. */
+  .cp { display: flex; align-items: center; justify-content: center; }
+  .cp span { display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+             border-radius: 50%; font-weight: bold; font-size: 12px; line-height: 1; }
+
+  /* Pop-ups. */
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--bg); color: var(--text);
+                                                        border: 1px solid var(--grid); }
+  .leaflet-popup-content { margin: 12px 14px; font-size: 13px; }
+  .leaflet-container a.leaflet-popup-close-button { color: var(--note); }
+  .pp h3 { margin: 0 22px 2px 0; font-size: 15px; color: var(--title); }
+  .pp .sub { color: var(--note); margin-bottom: 8px; }
+  .pp .closed { color: var(--highlight); font-weight: bold; }
+  /* Step 5 (S2): the compact card (score line with a class-colour swatch, three small bars, buttons) and its
+     More details part. The pop-up has a fixed width, so the card keeps its width when it grows or shrinks.
+     Nothing in the card animates. */
+  .leaflet-popup-content .pp { width: 300px; max-width: calc(100vw - 80px); }
+  .pp .sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px;
+            box-sizing: border-box; border: 1px solid var(--zero-marker); }
+  .pp .minis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 2px 0 8px; }
+  .pp .mini .l { display: block; font-size: 12px; color: var(--note); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pp .mini .r { display: flex; align-items: center; gap: 5px; }
+  .pp .mini .track { flex: 1; height: 6px; background: var(--grid); border-radius: 3px; overflow: hidden; }
+  .pp .mini .fill { display: block; height: 100%; }
+  .pp .mini .v { font-size: 12px; font-variant-numeric: tabular-nums; }
+  .pp .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }   /* room for S3's Close */
+  .pp .actions button { min-height: 32px; padding: 4px 12px; background: none; border: 1px solid var(--borders);
+                        border-radius: 6px; color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+  .pp .actions button:hover, .pp .actions button:focus-visible { background: var(--grid); color: var(--title); }
+  .pp .more { margin-top: 8px; padding-top: 2px; border-top: 1px solid var(--grid); }
+  .pp .more[hidden] { display: none; }
+  .pp .more .full { margin: 6px 0 0; color: var(--title); }
+  .pp dl { margin: 0; }
+  .pp dt { color: var(--note); font-size: 12px; margin-top: 6px; }
+  .pp dd { margin: 0; }
+  /* Step 5 (S3): Close / Reopen. The closed chokepoint's card shows what closing it does, in an amber box;
+     notes (preset, no trade, error) sit beside the buttons. */
+  .pp .impact { margin: 8px 0 0; padding: 6px 8px 8px; border: 1px solid var(--highlight); border-radius: 6px; }
+  .pp .impact h4 { margin: 0; font-size: 13px; color: var(--highlight); }
+  .pp .impact dt { margin-top: 4px; }
+  .pp .cnote { margin: 6px 0 0; color: var(--note); font-size: 12px; }
+  .pp .cerr { margin: 6px 0 0; color: var(--redundancy); font-size: 12px; }
+  .pp .actions button[aria-busy="true"] { cursor: progress; color: var(--note); }
+  .scenario .cstatus { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px;
+                       padding-top: 4px; border-top: 1px solid var(--grid); color: var(--highlight); font-size: 12px; }
+  .scenario .cstatus[hidden] { display: none; }
+  .scenario .cstatus button { width: auto; margin: 0; padding: 3px 10px; font-size: 12px; }
+  body.narrow .scenario { flex-wrap: wrap; }
+  body.narrow .scenario .cstatus { flex-basis: 100%; }
+  .rp .with { margin: 0 0 4px; color: var(--highlight); font-size: 12px; }
+  /* A hint at the foot of a card that scrolls, while more lies below (a phone held sideways, a long card). It takes
+     no room in the card (a zero-height sticky row), so the card's fitting is unchanged; screen readers skip it. */
+  .pp .scrollhint { position: sticky; bottom: 0; height: 0; pointer-events: none; }
+  .pp .scrollhint[hidden] { display: none; }
+  .pp .scrollhint span { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 0 1px; text-align: center;
+                         color: var(--title); font-size: 12px;
+                         background: linear-gradient(transparent, var(--bg) 55%); }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+             clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+  /* Narrow screens: the script sets body.narrow below outputs.web.narrow_screen_px and updates it on resize. */
+  body.narrow #panel { left: 8px; right: 8px; top: 8px; width: auto; max-height: 75%; }
+  body.narrow #panel h1 { font-size: 15px; }
+  @media (max-width: 380px) {        /* the smallest phones: keep the title to two lines */
+    body.narrow #panel header { padding: 10px 10px 8px 12px; }
+    body.narrow #panel h1 { font-size: 14px; }
+    body.narrow #toggle { font-size: 12px; padding: 4px 7px; }
+  }
+  body.narrow .scenario { display: flex; gap: 4px; }
+  body.narrow .scenario button { width: auto; margin: 0; padding: 6px 8px; font-size: 12px; }
+  body.narrow .legend { font-size: 11px; }
+  .redsea p { margin: 0 0 6px; }
+
+  /* Bottom sheet for chokepoint details on narrow screens, above every other control. */
+  #sheet { position: fixed; z-index: 2000; left: 0; right: 0; bottom: 0; display: none; flex-direction: column;
+           max-height: 55vh; max-height: 55dvh; background: var(--bg); border-top: 1px solid var(--borders);
+           border-radius: 12px 12px 0 0; box-shadow: 0 -4px 16px rgba(0,0,0,.6); }
+  #sheet.open { display: flex; }
+  #sheet-head { flex: none; padding: 12px 56px 6px 16px; border-bottom: 1px solid var(--grid); font-size: 14px; }
+  #sheet-head .sub { margin-bottom: 0; }
+  #sheet-body { overflow-y: auto; overscroll-behavior: contain; padding: 2px 16px 16px; font-size: 14px; }
+  #sheet-close { position: absolute; top: 6px; right: 8px; width: 36px; height: 36px; padding: 0;
+                 background: none; border: 1px solid var(--borders); border-radius: 50%; color: var(--title);
+                 font: inherit; font-size: 22px; line-height: 1; cursor: pointer; }
+  /* Step 4b: the logo left of the panel heading (decoration; the heading names the map). */
+  #panel header { align-items: center; }
+  #panel .logo { flex: none; display: block; width: 28px; height: 28px; }
+  body.narrow #panel .logo { width: 24px; height: 24px; }
+  /* Step 3b: card styling B. The card, sheet and pop-ups on a raised surface with a slate border, a deeper
+     shadow and a top edge: --edge, the score-class colour (closed: amber) set by wireCard; cyan on route pop-ups. */
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: #16304a; border-color: #5b7385;
+                                                        box-shadow: 0 8px 24px rgba(0,0,0,.55); }
+  .leaflet-popup-content-wrapper { border-top: 3px solid var(--edge, #5b7385); }
+  .leaflet-popup:has(.rp) { --edge: #4fb3d9; }
+  #sheet { background: #16304a; border: 1px solid #5b7385; border-bottom: 0;
+           border-top: 3px solid var(--edge, #5b7385); box-shadow: 0 -8px 24px rgba(0,0,0,.55); }
+  /* The sheet's grab handle: decoration only (an empty pseudo-element, which screen readers skip). */
+  #sheet::before { content: ""; position: absolute; top: 5px; left: 50%; width: 36px; height: 4px;
+                   margin-left: -18px; border-radius: 2px; background: #5b7385; pointer-events: none; }
+  .pp .impact { background: var(--bg); }
+  .pp .scrollhint span { left: 50%; right: auto; bottom: 4px; transform: translateX(-50%); padding: 2px 10px;
+                         white-space: nowrap; background: #16304a; border: 1px solid #5b7385;
+                         border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.55); }
+  /* Decision A15: a full-width fade behind the label, so text under it is faded out, never cut crisply; it
+     shows and hides with the label (the hint row is hidden once the card is scrolled to the end). */
+  .pp .scrollhint::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 48px;
+                           background: linear-gradient(rgba(22, 48, 74, 0), #16304a 24px); }
+  #sheet-body .scrollhint::before { bottom: -16px; height: 64px; }
+  /* Quiet colours that stay visible on the raised surface: bar tracks, the divider lines, button hover. */
+  .pp .mini .track { background: #2c4e6c; }
+  .pp .more, #sheet-head { border-color: #2c4e6c; }
+  .pp .actions button:hover, .pp .actions button:focus-visible { background: #34587a; }
+</style>
+</head>
+<body>
+<div id="map" role="application" aria-label="Map of chokepoint vulnerability scores"></div>
+<aside id="panel">
+  <header><img class="logo" src="logo.svg?v=2b5c3ba95c" alt="" aria-hidden="true" width="28" height="28">
+    <h1 id="title"></h1>
+    <button id="toggle" type="button" aria-controls="panel-body" aria-expanded="true">Hide</button>
+  </header>
+  <div class="body" id="panel-body">
+    <p class="subtitle" id="subtitle"></p>
+    <p class="meta" id="author"></p>
+    <p class="meta" id="asof"></p>
+    <h2>How to read</h2>
+    <ul class="read" id="read"></ul>
+    <label class="chk" style="margin-top:10px"><input type="checkbox" id="zones-box"><span id="zones-label"></span></label>
+    <p class="note" id="zones-note"></p>
+    <label class="chk" id="flow-row" style="margin-top:10px" hidden><input type="checkbox" id="flow-box"><span id="flow-label"></span></label>
+    <h2>Three kinds of exposure</h2>
+    <div class="kinds" id="kinds"></div>
+    <h2 id="redsea-title"></h2>
+    <div class="redsea" id="redsea"></div>
+    <p class="note" id="noroute" hidden></p>
+    <h2 id="ranks-title">Ranking</h2>
+    <ol class="ranks" id="ranks"></ol>
+    <p class="note" id="caveat"></p>
+    <p class="note" id="datanote"></p>
+    <p class="note" id="credits"></p>
+    <p class="note"><a id="repo" target="_blank" rel="noopener"></a></p>
+  </div>
+</aside>
+<section id="sheet" role="dialog" aria-label="Chokepoint details">
+  <button id="sheet-close" type="button" aria-label="Close details">×</button>
+  <div id="sheet-head" class="pp"></div>
+  <div id="sheet-body" class="pp"></div>
+</section>
+<div id="announce" class="sr-only" aria-live="polite"></div>
+<script>
+const CONFIG = {
+ "title": "Argonaut",
+ "subtitle": "Where 2025 shipping of rare earth elements (REEs) meets conflict and has no easy detour",
+ "author": "Garrett Mahoney · MS GEOINT, University of Maryland",
+ "as_of": "2026-10-31",
+ "as_of_text": "Results: 31 Oct 2026 · Trade: 2025 · Events: Oct 2024–Sep 2025",
+ "repo_url": "https://github.com/gmahoney-gis/ree-chokepoints",
+ "repo_label": "Method and data: the capstone repository",
+ "how_to_read": [
+  "Each circle is a maritime chokepoint; colour and size show its composite vulnerability score.",
+  "Every circle carries its rank (1 = most exposed). Tap a circle, or a name in the list, for details. Zoom in to separate overlapping circles.",
+  "Switch scenario to see the ranking if ships avoid the Red Sea (Suez and Bab el-Mandeb closed)."
+ ],
+ "exposure_kinds": [
+  [
+   "Volume",
+   "how much 2025 seaborne rare earth trade passes through"
+  ],
+  [
+   "Conflict",
+   "violent events and political tension within 250 km"
+  ],
+  [
+   "No alternative",
+   "how much longer routes get, or whether any sea route is left, if it closes"
+  ]
+ ],
+ "red_sea": {
+  "title": "Why the Red Sea?",
+  "text": [
+   "Since late 2023, attacks on merchant ships by Yemen's Houthi movement have led many container ships to avoid the Red Sea and sail around Africa's Cape of Good Hope instead of using the Suez Canal. Container-ship transits of Suez fell by half, from 6,977 in 2023 to 3,351 in 2025, while those rounding the Cape more than tripled (IMF PortWatch). It is the one large real-world diversion away from a chokepoint in the study period.",
+   "Going around the Cape adds about 9 days at sea and US$0.8 million per one-way container-ship voyage in this study (ITF/OECD estimate: 10 days, US$0.85 million). Closing Suez on the map shows a shorter 7.1 days because it closes Suez alone, so some detours go via Panama instead of the Cape.",
+   "The Red Sea crisis button shows the ranking if all rare earth trade that used the Red Sea went around the Cape instead (Suez and Bab el-Mandeb closed). Conflict and detour scores stay the same; Suez falls from 2nd to 13th and Bab el-Mandeb from 7th to 22nd."
+  ]
+ },
+ "caveat": "GDELT places many events at a few cities (e.g. Gaza near Suez; one Crimea point near Kerch).",
+ "data_note": "Only derived counts are published; no event locations.",
+ "credits": [
+  "UN Comtrade",
+  "IMF PortWatch",
+  "ACLED",
+  "GDELT",
+  "IMO GISIS",
+  "Natural Earth",
+  "searoute / Eurostat MARNET",
+  "ITF/OECD (Merk 2024)"
+ ],
+ "ring_km": 250,
+ "basemap": {
+  "kind": "natural_earth",
+  "land_simplify_deg": 0.05,
+  "land_attribution": "Made with Natural Earth",
+  "tiles_url": "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+  "tiles_attribution": "Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors",
+  "max_zoom": {
+   "natural_earth": 6,
+   "tiles": 8
+  }
+ },
+ "max_zoom": 6,
+ "start_view": {
+  "lat": 20,
+  "lon": 60,
+  "zoom": 2,
+  "zoom_narrow": 1.5
+ },
+ "max_bounds": {
+  "lat": [
+   -69.764978,
+   80
+  ],
+  "band": [
+   -200,
+   200
+  ],
+  "free": [
+   -3540,
+   3660
+  ]
+ },
+ "max_bounds_viscosity": 1.0,
+ "min_zoom": {
+  "wide": 2,
+  "narrow": 1.5
+ },
+ "narrow_screen_px": 600,
+ "narrow_control_gap_px": 8,
+ "top_n_labels": 27,
+ "marker_radius_px": [
+  11,
+  12,
+  13,
+  15,
+  17
+ ],
+ "rank_min_radius_px": 11,
+ "hit_radius_px": 18,
+ "class_breaks": [
+  0.0,
+  0.2,
+  0.4,
+  0.6,
+  0.8,
+  1.0
+ ],
+ "style": {
+  "font": "DejaVu Sans",
+  "background": "#0b1d2e",
+  "land": "#243443",
+  "borders": "#5b7385",
+  "route": "#4fb3d9",
+  "highlight": "#ffb000",
+  "redundancy": "#ff6b9d",
+  "score_scale": [
+   "#4a3a17",
+   "#7a5c12",
+   "#ad800a",
+   "#dd9c03",
+   "#ffc94d"
+  ],
+  "text": "#f2f2f2",
+  "title": "#ffffff",
+  "note": "#9fb3c2",
+  "label_halo": "#0b1d2e",
+  "label_halo_width": 2.5,
+  "zero_marker": "#c8c8c8",
+  "grid": "#1d3448",
+  "year_scale": [
+   "#b3e6f7",
+   "#4fb3d9",
+   "#1f7aa3"
+  ]
+ },
+ "route": {
+  "route_colour": "#4fb3d9",
+  "route_width_px": [
+   0.7,
+   7
+  ],
+  "route_opacity": [
+   0.35,
+   0.85
+  ],
+  "route_tap_tolerance_px": 8,
+  "route_legend": "Trade route (width = value)",
+  "route_popup": "Total trade on this segment: {value}{directions}",
+  "route_popup_note": "A segment can carry more than a chokepoint's total, because routes that do not pass through the chokepoint also use it.",
+  "route_popup_two_way": " · {Name_a}: {value_a} · {Name_b}: {value_b}",
+  "route_popup_one_way": " · All {name}",
+  "route_popup_no_direction": " (both directions)",
+  "direction_names": [
+   "northbound",
+   "eastbound",
+   "southbound",
+   "westbound"
+  ]
+ },
+ "flow": {
+  "mode": "lanes",
+  "colour": "#a7d9ec",
+  "opacity": [
+   0.45,
+   0.9
+  ],
+  "width_share": 0.45,
+  "min_width_px": 1,
+  "lane_gap_px": 1,
+  "dash_px": [
+   4,
+   12
+  ],
+  "speed_px_s": 12,
+  "min_share_by_zoom": [
+   [
+    0,
+    0.02
+   ],
+   [
+    3,
+    0.005
+   ],
+   [
+    4,
+    0.001
+   ]
+  ],
+  "lanes_min_zoom": 0,
+  "max_fps": 30,
+  "max_pixel_ratio": 2,
+  "label": "Animate trade flow",
+  "legend": "Direction of trade",
+  "how_to_read": [
+   "Moving dashes show which way trade travels, from exporter to importer. Line width shows value; dash speed is the same everywhere.",
+   "Routes and values are modelled annual trade on direct port-to-port sea routes, not ship tracks."
+  ],
+  "fps_hash": "fps"
+ },
+ "legend_button": [
+  "Legend",
+  "Hide legend"
+ ],
+ "legend_collapse_below_px": 500,
+ "fullscreen": {
+  "fullscreen_label": "Full screen",
+  "fullscreen_exit_label": "Exit full screen"
+ },
+ "zones": {
+  "zone_style": {
+   "weight": 1,
+   "opacity": 0.9,
+   "fill_opacity": 0.08,
+   "gate_weight": 2.5
+  },
+  "zones_label": "Show chokepoint zones",
+  "zones_note": "Circles show where a route counts as passing through. Four wide straits use a line drawn across the passage instead."
+ },
+ "closed_label": "closed",
+ "closed_heading": "Closed in this scenario",
+ "card": {
+  "expand": "More details",
+  "collapse": "Less",
+  "heading": "#{rank} · {name}",
+  "score_compact": "Composite score {score} · {scenario}",
+  "score_expanded": "Composite score {score} · rank {rank} of {n} ({scenario})",
+  "closed_rank": "ranked {rank} of {n} with no trade",
+  "trade_label": "Seaborne rare earth trade through it, 2025",
+  "trade_text": "{value} ({share} of all)",
+  "events_label": "Within {ring_km} km",
+  "events_text": "{violent} violent events · {tension} tension events",
+  "closes_label": "If it closes",
+  "closes_none": "No trade affected",
+  "closes_longer": "routes {pct}% longer on average",
+  "closes_no_alt": "no sea alternative for {share} of affected trade",
+  "days_label": "Extra days at sea",
+  "voyage_cost_label": "Extra cost per voyage",
+  "holding_cost_label": "Rare earth cargo holding cost, 2025 total",
+  "no_cost_label": "Reroute time and cost",
+  "no_cost_text": "None: {note}",
+  "no_cost_note": "not costed",
+  "other_scenario": "rank {rank} of {n}",
+  "other_scenario_closed": "closed; rank {rank} of {n}",
+  "sensitivity_label": "Rank range in sensitivity tests",
+  "sensitivity_text": "{one_min}–{one_max} (one change at a time), {grid_min}–{grid_max} (weights)",
+  "under_one_dollar": "under US$1",
+  "close": "Close",
+  "reopen": "Reopen",
+  "close_aria": "Close {name} to shipping and redraw the routes",
+  "reopen_aria": "Reopen {name}",
+  "close_loading": "Closing…",
+  "close_error": "Could not load the routes with {name} closed ({error}).",
+  "close_preset_note": "Switches to Baseline first.",
+  "close_none": "Closing {name} changes no route: no 2025 rare earth trade passes through it.",
+  "impact_title": "With {name} closed",
+  "impact_days_label": "Extra days at sea (trade-weighted average)",
+  "impact_cost_label": "Extra cost per voyage",
+  "impact_rerouted_label": "Trade rerouted",
+  "impact_noroute_label": "No sea route left",
+  "impact_noalt": "{value} of trade ({pct} of the trade that would need a detour) has no sea route and is not drawn.",
+  "impact_portzone": "{value} to or from ports inside the zone ({ports}) is not rerouted and not drawn.",
+  "close_gated_note": "Closed along a line drawn across the strait (tick Show chokepoint zones to see it).",
+  "close_scores_note": "Routes redrawn; scores and ranks are not recomputed.",
+  "scroll_hint": "Scroll for details ↓"
+ },
+ "close": {
+  "mode": "v1",
+  "close_how_to_read": "Tap a circle and press Close to see the routes if that chokepoint closes (one at a time; scores are not recomputed).",
+  "close_status": "{name} closed",
+  "close_ranks_heading": "{scenario} ({name} closed; ranks not recomputed)",
+  "route_popup_closed": "With {name} closed.",
+  "close_announce": {
+   "closed": "{name} closed: routes redrawn.",
+   "reopened": "{name} reopened.",
+   "switched": "Switched to {scenario}."
+  },
+  "closures": {
+   "chokepoint5": {
+    "file": "map/data/closures/routes_closed_chokepoint5.geojson?v=ee23e78e25",
+    "no_route_note": null,
+    "zone_ports": null,
+    "gated": false
+   },
+   "chokepoint1": {
+    "file": "map/data/closures/routes_closed_chokepoint1.geojson?v=1723643847",
+    "no_route_note": null,
+    "zone_ports": null,
+    "gated": false
+   },
+   "chokepoint3": {
+    "file": "map/data/closures/routes_closed_chokepoint3.geojson?v=8cb0f8bd0f",
+    "no_route_note": "937 port pairs (US$1.64M of trade, all to or from Samsun, Varna, Burgas, Poti, Batumi and 13 more) have no sea route with Bosporus closed and are not drawn.",
+    "zone_ports": "Ambarli and Istanbul",
+    "gated": false
+   },
+   "chokepoint6": {
+    "file": "map/data/closures/routes_closed_chokepoint6.geojson?v=543602f8c5",
+    "no_route_note": "313 port pairs (US$5.41M of trade, all to or from Khalifa Port, Jabal Az Zannah-Ruways, Jebel Ali, Mina Saqr, Bandar-E Pars Terminal and 10 more) have no sea route with Hormuz closed and are not drawn.",
+    "zone_ports": null,
+    "gated": false
+   },
+   "chokepoint17": {
+    "file": "map/data/closures/routes_closed_chokepoint17.geojson?v=93217fc108",
+    "no_route_note": "1,987 port pairs (US$210.7M of trade, all to or from Qinhuangdao, Shougang Jingtang, Tangshan (Jingtang), Tianjin Xin Gang and Huanghua) have no sea route with Bohai closed and are not drawn.",
+    "zone_ports": null,
+    "gated": false
+   },
+   "chokepoint8": {
+    "file": "map/data/closures/routes_closed_chokepoint8.geojson?v=3d8aada355",
+    "no_route_note": null,
+    "zone_ports": "Algeciras and Tangier-Mediterranean",
+    "gated": false
+   },
+   "chokepoint4": {
+    "file": "map/data/closures/routes_closed_chokepoint4.geojson?v=ea289912f6",
+    "no_route_note": null,
+    "zone_ports": null,
+    "gated": false
+   },
+   "chokepoint28": {
+    "file": "map/data/closures/routes_closed_chokepoint28.geojson?v=d387152f6f",
+    "no_route_note": "20 port pairs (US$171 of trade, all to or from Makhachkala) have no sea route with Kerch closed and are not drawn.",
+    "zone_ports": "Kerch",
+    "gated": false
+   },
+   "chokepoint2": {
+    "file": "map/data/closures/routes_closed_chokepoint2.geojson?v=4ee18335df",
+    "no_route_note": null,
+    "zone_ports": "Balboa and Manzanillo",
+    "gated": false
+   },
+   "chokepoint9": {
+    "file": "map/data/closures/routes_closed_chokepoint9.geojson?v=ea880c2eea",
+    "no_route_note": null,
+    "zone_ports": null,
+    "gated": false
+   },
+   "chokepoint23": {
+    "file": "map/data/closures/routes_closed_chokepoint23.geojson?v=5ced1c82f3",
+    "no_route_note": null,
+    "zone_ports": null,
+    "gated": false
+   },
+   "chokepoint11": {
+    "file": "map/data/closures/routes_closed_chokepoint11.geojson?v=2ac3994096",
+    "no_route_note": null,
+    "zone_ports": null,
+    "gated": true
+   },
+   "chokepoint12": {
+    "file": "map/data/closures/routes_closed_chokepoint12.geojson?v=fd653cdf98",
+    "no_route_note": null,
+    "zone_ports": null,
+    "gated": true
+   },
+   "chokepoint24": {
+    "file": "map/data/closures/routes_closed_chokepoint24.geojson?v=07eb3d9b2e",
+    "no_route_note": null,
+    "zone_ports": null,
+    "gated": false
+   },
+   "chokepoint10": {
+    "file": "map/data/closures/routes_closed_chokepoint10.geojson?v=1a2b3feb9b",
+    "no_route_note": null,
+    "zone_ports": "København, Helsingborg and Malmö",
+    "gated": false
+   },
+   "chokepoint22": {
+    "file": "map/data/closures/routes_closed_chokepoint22.geojson?v=3e4f0e0bcb",
+    "no_route_note": null,
+    "zone_ports": null,
+    "gated": true
+   },
+   "chokepoint19": {
+    "file": "map/data/closures/routes_closed_chokepoint19.geojson?v=8b4812a64f",
+    "no_route_note": "54 port pairs (US$21.2K of trade, all to or from Panjang) have no sea route with Sunda closed and are not drawn.",
+    "zone_ports": "Banten and Merak Mas Terminal",
+    "gated": false
+   },
+   "chokepoint18": {
+    "file": "map/data/closures/routes_closed_chokepoint18.geojson?v=ccc336ba56",
+    "no_route_note": null,
+    "zone_ports": null,
+    "gated": false
+   },
+   "chokepoint15": {
+    "file": "map/data/closures/routes_closed_chokepoint15.geojson?v=a28cfbc515",
+    "no_route_note": null,
+    "zone_ports": null,
+    "gated": false
+   },
+   "chokepoint27": {
+    "file": "map/data/closures/routes_closed_chokepoint27.geojson?v=daeb5e6bed",
+    "no_route_note": null,
+    "zone_ports": null,
+    "gated": false
+   },
+   "chokepoint13": {
+    "file": "map/data/closures/routes_closed_chokepoint13.geojson?v=420e999b89",
+    "no_route_note": null,
+    "zone_ports": null,
+    "gated": false
+   },
+   "chokepoint14": {
+    "file": "map/data/closures/routes_closed_chokepoint14.geojson?v=a1852e1288",
+    "no_route_note": null,
+    "zone_ports": null,
+    "gated": true
+   },
+   "chokepoint25": {
+    "file": "map/data/closures/routes_closed_chokepoint25.geojson?v=591c2a6e3f",
+    "no_route_note": null,
+    "zone_ports": null,
+    "gated": false
+   },
+   "chokepoint20": {
+    "file": "map/data/closures/routes_closed_chokepoint20.geojson?v=e349c3afc4",
+    "no_route_note": null,
+    "zone_ports": null,
+    "gated": false
+   },
+   "chokepoint16": {
+    "file": "map/data/closures/routes_closed_chokepoint16.geojson?v=ea3c28d648",
+    "no_route_note": null,
+    "zone_ports": null,
+    "gated": false
+   },
+   "chokepoint21": {
+    "file": "map/data/closures/routes_closed_chokepoint21.geojson?v=a0d746d5f2",
+    "no_route_note": null,
+    "zone_ports": null,
+    "gated": false
+   }
+  }
+ },
+ "list_zoom": 4,
+ "labels": {
+  "colour": "#9fb3c2",
+  "font_px": {
+   "wide": 11,
+   "narrow": 10
+  },
+  "zoom_offset": {
+   "wide": 0,
+   "narrow": 1
+  },
+  "min_zoom": 4.0,
+  "circle_gap_px": 3,
+  "above_routes": true
+ },
+ "scenarios": [
+  {
+   "key": "baseline",
+   "label": "Baseline",
+   "score": "score_composite",
+   "rank": "score_rank",
+   "trade": "score_trade",
+   "trade_value": "trade_value_base",
+   "trade_share": "trade_share_pct",
+   "closed": null,
+   "routes": "routes_baseline",
+   "no_route_note": null
+  },
+  {
+   "key": "red_sea_diversion",
+   "label": "Red Sea crisis",
+   "score": "score_composite_redsea",
+   "rank": "score_rank_redsea",
+   "trade": "score_trade_redsea",
+   "trade_value": "trade_value_redsea",
+   "trade_share": "trade_share_redsea_pct",
+   "closed": "score_closed_redsea",
+   "routes": "routes_red_sea_diversion",
+   "no_route_note": "159 port pairs (US$134K of trade, all to or from El Sokhna, Aqaba, Jeddah, Hudaydah (Hodeidah) and Salif) have no sea route in this scenario and are not drawn."
+  }
+ ],
+ "data": {
+  "chokepoints": "map/data/chokepoints.geojson?v=eb1bb2a620",
+  "routes_baseline": "map/data/routes_baseline.geojson?v=1bc55f09dc",
+  "routes_red_sea_diversion": "map/data/routes_red_sea_diversion.geojson?v=9f8554dd62",
+  "zones": "map/data/zones.geojson?v=1c7709d231",
+  "land": "map/data/land.geojson?v=032ad15f12",
+  "labels": "map/data/labels.geojson?v=ec960543ba"
+ }
+};
+
+(function () {
+  "use strict";
+  const C = CONFIG, S = C.style;
+  const root = document.documentElement.style;
+  for (const k of ["text", "title", "note", "grid", "borders", "route", "highlight", "redundancy"]) {
+    root.setProperty("--" + k, S[k]);
+  }
+  root.setProperty("--zero-marker", S.zero_marker);
+
+  // ---------- Formatting ----------
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+  const has = v => v !== null && v !== undefined && !Number.isNaN(v);
+  const int = v => Math.round(v).toLocaleString("en-US");
+  function usdBare(v) {             // the card, no spaces: 1.38M, 205.8M, 134K, 1.25B, 162 (under $1 M in K, under $1 K in $)
+    const a = Math.abs(v);
+    if (a >= 1e9) return (v / 1e9).toFixed(2) + "B";
+    if (a >= 1e6) return (v / 1e6).toFixed(a < 1e7 ? 2 : 1) + "M";
+    if (a >= 1e3) return (v / 1e3).toFixed(a < 1e5 ? 1 : 0) + "K";
+    return int(v);
+  }
+  // Card money: above 0 and below 1 dollar reads card.under_one_dollar (0 stays US$0). A range keeps each end
+  // in its own unit, "(US$476K–655K)", and is left out when both ends are below 1 dollar.
+  const underOne = v => v !== 0 && Math.abs(v) < 1;
+  const usd = v => underOne(v) ? esc(C.card.under_one_dollar) : "US$" + usdBare(v);
+  const usdRange = (lo, hi) => !has(lo) || !has(hi) || (underOne(lo) && underOne(hi)) ? ""
+    : underOne(lo) ? ` (${usd(lo)}–${usd(hi)})` : ` (US$${usdBare(lo)}–${usdBare(hi)})`;
+  // Settings text with its {placeholders} filled: the text is escaped here, the values are HTML already.
+  const fmt = (text, values) => esc(text).replace(/\{(\w+)\}/g, (m, k) => k in values ? values[k] : m);
+  // The same for plain text (textContent, announcements): nothing escaped.
+  const fill = (text, values) => text.replace(/\{(\w+)\}/g, (m, k) => k in values ? values[k] : m);
+  function usdTight(v) {              // route pop-ups: US$162, US$45.3K, US$205.8M, US$1.2B (one decimal for K, M, B)
+    const a = Math.abs(v);
+    for (const [size, unit] of [[1e9, "B"], [1e6, "M"], [1e3, "K"]]) {
+      if (Math.round(a / size * 10) / 10 >= 1) return "US$" + (v / size).toFixed(1) + unit;
+    }
+    return "US$" + int(v);
+  }
+  const pct = (v, some = v > 0) => !some ? "0%" : v < 0.1 ? "&lt;0.1%" : v.toFixed(1) + "%";
+  const range = (lo, hi, f) => has(lo) && has(hi) ? ` (${f(lo)}–${f(hi)})` : "";
+
+  // ---------- Score classes (fixed breaks, as on the poster) ----------
+  const breaks = C.class_breaks, colours = S.score_scale;
+  function scoreClass(v) {
+    let i = 0;
+    while (i < colours.length - 1 && v >= breaks[i + 1]) i++;
+    return i;
+  }
+  function luminance(hex) {
+    const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map(x => x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4));
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  function numberColour(fill) {      // dark or light rank number, whichever reads better
+    const f = luminance(fill);
+    return contrast(f, luminance(S.background)) >= contrast(f, luminance(S.title)) ? S.background : S.title;
+  }
+
+  // ---------- Map ----------
+  const narrowQuery = window.matchMedia(`(max-width: ${C.narrow_screen_px}px)`);
+  let narrow = narrowQuery.matches;
+  document.body.classList.toggle("narrow", narrow);
+  // Pan limits (build_web): north-south centred on the opening view. East-west on wide screens: always the
+  // band; the lowest zoom is the one at which the band is exactly as wide as the map window (never
+  // below min_zoom.wide), re-set on every change of window width, so the map never wraps and never
+  // jumps a world. Narrow screens: limited to the band only while the window is narrower than it.
+  const B = C.max_bounds;
+  const mapDiv = document.getElementById("map");
+  function fitZoom(width) {            // Leaflet's world is 256 px wide at zoom 0
+    const z = Math.log2(width * 360 / (256 * (B.band[1] - B.band[0])));
+    return Math.max(C.min_zoom.wide, Math.ceil(z * 1000) / 1000);   // rounded up: band >= window
+  }
+  const minZoom = () => narrow ? C.min_zoom.narrow : fitZoom(map ? map.getSize().x : mapDiv.clientWidth);
+  const bandBounds = L.latLngBounds([[B.lat[0], B.band[0]], [B.lat[1], B.band[1]]]);
+  const freeBounds = L.latLngBounds([[B.lat[0], B.free[0]], [B.lat[1], B.free[1]]]);
+  // worldCopyJump on narrow screens only. Leaflet reads the option once, when the map is made, so its
+  // world-jump step (Leaflet 1.9.4, pinned with an integrity hash) is wrapped to do nothing while wide.
+  const wrapDrag = L.Map.Drag.prototype._onPreDragWrap;
+  L.Map.Drag.prototype._onPreDragWrap = function () { if (narrow) wrapDrag.call(this); };
+  let map = null;
+  const openZoom = narrow ? C.start_view.zoom_narrow : Math.max(C.start_view.zoom, minZoom());
+  map = L.map("map", {zoomControl: false, worldCopyJump: true, minZoom: minZoom(),
+                      maxZoom: C.max_zoom, zoomSnap: 0.5,
+                      maxBounds: narrow ? freeBounds : bandBounds, maxBoundsViscosity: C.max_bounds_viscosity})
+    .setView([C.start_view.lat, C.start_view.lon], openZoom);
+
+  let viewChanged = false;             // false until the first zoom or change of window width
+  // Wide screens: extra room west of the band, as wide in pixels as the panel (open or collapsed, the
+  // panel keeps its width), so a circle under the panel can be slid out into the free area. At the
+  // lowest zoom that strip lies under the panel, so the opening view is unchanged.
+  function westPadDeg() {
+    const px = document.getElementById("panel").getBoundingClientRect().right - mapDiv.getBoundingClientRect().left + 10;
+    return px * 360 / (256 * Math.pow(2, map.getZoom()));
+  }
+  function setEastWest() {
+    if (!narrow) {                     // wide: always the band plus the strip under the panel
+      const want = L.latLngBounds([[B.lat[0], B.band[0] - westPadDeg()], [B.lat[1], B.band[1]]]);
+      const now = map.options.maxBounds;
+      if (now && now.equals(want, 1e-9)) return;
+      map.panInsideBounds(want, {animate: false});   // first, so Leaflet's own correction has nothing to do
+      map.setMaxBounds(want);
+      return;
+    }
+    let limit;
+    if (viewChanged) {                 // the band is wider (in pixels at this zoom) than the window
+      const z = map.getZoom();
+      limit = map.project([0, B.band[1]], z).x - map.project([0, B.band[0]], z).x > map.getSize().x;
+    } else {                           // start-up: only if the opening view already lies inside the band
+      const v = map.getBounds();
+      limit = v.getWest() >= B.band[0] && v.getEast() <= B.band[1];
+    }
+    const want = limit ? bandBounds : freeBounds;
+    if (map.options.maxBounds !== want) map.setMaxBounds(want);
+  }
+  function applyMinZoom() {            // wide: zoom in at once (no animation) if below the new lowest zoom
+    const z = minZoom();
+    if (!narrow && map.getZoom() < z) {  // the new lowest zoom first, or Leaflet snaps z to the 0.5 step
+      map.options.minZoom = z;
+      map.setZoom(z, {animate: false});
+    }
+    map.setMinZoom(z);
+  }
+  setEastWest();
+  map.on("zoomend", () => { viewChanged = true; setEastWest(); });
+  let mapWidth = map.getSize().x;
+  map.on("resize", () => {             // a height-only change (a phone's address bar) does not count
+    if (map.getSize().x === mapWidth) return;
+    mapWidth = map.getSize().x;
+    viewChanged = true;
+    if (!narrow) applyMinZoom();
+    setEastWest();
+  });
+  if (C.basemap.kind === "tiles") {
+    L.tileLayer(C.basemap.tiles_url, {attribution: C.basemap.tiles_attribution, maxZoom: C.max_zoom}).addTo(map);
+  } else {                           // Natural Earth land and borders in the house colours
+    map.attributionControl.addAttribution(C.basemap.land_attribution);
+    map.createPane("land").style.zIndex = 200;
+    fetch(C.data.land).then(r => r.json()).then(g => L.geoJSON(g, {
+      pane: "land", interactive: false, renderer: L.canvas({pane: "land"}),
+      style: {color: S.borders, weight: 0.5, fillColor: S.land, fillOpacity: 1}}).addTo(map));
+  }
+
+  // ---------- Panel ----------
+  const $ = id => document.getElementById(id);
+  $("title").textContent = C.title;
+  $("subtitle").textContent = C.subtitle;
+  $("author").textContent = C.author;
+  $("asof").textContent = C.as_of_text;
+  const CL = C.close, closeOn = CL.mode !== "none";   // step 5 (S3): Close / Reopen
+  const readLines = C.how_to_read.concat(closeOn ? [CL.close_how_to_read] : [],
+                                         C.flow.mode === "none" ? [] : C.flow.how_to_read);
+  $("read").innerHTML = readLines.map(t => `<li>${esc(t)}</li>`).join("");
+  const kindColours = [S.route, S.highlight, S.redundancy];
+  $("kinds").innerHTML = C.exposure_kinds.map(([name, text], i) =>
+    `<div><span class="swatch" style="background:${kindColours[i]}"></span><b>${esc(name)}</b>: ${esc(text)}</div>`).join("");
+  $("redsea-title").textContent = C.red_sea.title;
+  $("redsea").innerHTML = C.red_sea.text.map(t => `<p>${esc(t)}</p>`).join("");
+  $("caveat").textContent = C.caveat;
+  $("datanote").textContent = C.data_note;
+  $("credits").textContent = "Data: " + C.credits.join(", ") + ".";
+  $("repo").href = C.repo_url;
+  $("repo").textContent = C.repo_label;
+  const panel = $("panel"), toggle = $("toggle");
+  const panelHeader = panel.querySelector("header");
+  // Narrow screens: the title bar spans the width and would cover the top-right controls (the
+  // full-screen button), so that corner starts just below the title bar (its header only: an open
+  // panel covers the button until "Hide"). Wide screens: Leaflet's own position.
+  const topRight = map.getContainer().querySelector(".leaflet-top.leaflet-right");
+  function placeTopRight() {
+    if (!narrow) { topRight.style.top = ""; return; }
+    const below = panelHeader.getBoundingClientRect().bottom - map.getContainer().getBoundingClientRect().top;
+    topRight.style.top = `${Math.round(below + C.narrow_control_gap_px - 10)}px`;   // 10: Leaflet's control margin
+  }
+  if (window.ResizeObserver) new ResizeObserver(placeTopRight).observe(panelHeader);
+  else window.addEventListener("resize", placeTopRight);
+  function setPanel(open) {
+    panel.classList.toggle("collapsed", !open);
+    toggle.textContent = open ? "Hide" : "About & ranking";
+    toggle.setAttribute("aria-expanded", String(open));
+    placeTopRight();
+  }
+  toggle.addEventListener("click", () => {
+    setPanel(panel.classList.contains("collapsed"));
+    if (!narrow && openId) showDetails(openId);   // wide: an opened panel may now cover the card
+  });
+  setPanel(!narrow);
+  L.DomEvent.disableClickPropagation(panel);
+  L.DomEvent.disableScrollPropagation(panel);
+
+  // ---------- Controls: scenario switch, zoom, legend ----------
+  let scenario = C.scenarios[0];
+  // Step 5 (S3): the chokepoint closed on the Baseline (one at a time; set once its routes are ready), the one
+  // whose file is on its way, and the last Close that failed ({id, text}, shown in its card).
+  let closedId = null, closingId = null, closeError = null;
+  const scenarioBox = L.control({position: narrow ? "bottomleft" : "topright"});
+  let scenarioDiv = null;
+  function setScenario(s) {
+    scenario = s;
+    scenarioDiv.querySelectorAll("button[data-i]").forEach(x => x.setAttribute("aria-pressed", String(C.scenarios[+x.dataset.i] === s)));
+  }
+  scenarioBox.onAdd = function () {
+    const div = scenarioDiv = L.DomUtil.create("div", "box scenario");
+    // Under the scenario buttons (close_mode v1): "Suez closed · Reopen" while a chokepoint is closed.
+    div.innerHTML = C.scenarios.map((s, i) =>
+      `<button type="button" data-i="${i}" aria-pressed="${i === 0}">${esc(s.label)}</button>`).join("") +
+      (closeOn ? `<div class="cstatus" hidden><span class="ct"></span><button type="button" data-action="reopen"></button></div>` : "");
+    L.DomEvent.disableClickPropagation(div);
+    div.addEventListener("click", e => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.action === "reopen") { reopen(); return; }
+      const next = C.scenarios[+b.dataset.i];
+      if (next === scenario) return;   // already showing (Baseline stays pressed while a chokepoint is closed)
+      const was = closedId;            // another scenario reopens any closed chokepoint
+      closedId = closingId = closeError = null;
+      setScenario(next);
+      showRoutes().catch(routeError);
+      draw();
+      announce((was ? fill(CL.close_announce.reopened, {name: shortName(was)}) + " " : "") +
+               (closeOn ? fill(CL.close_announce.switched, {scenario: next.label}) : ""));
+    });
+    return div;
+  };
+  scenarioBox.addTo(map);
+  const zoom = L.control.zoom({position: "topright"});
+  if (!narrow) zoom.addTo(map);
+
+  // Full-screen button for the whole page, under the zoom buttons (alone on narrow screens, which
+  // have no zoom buttons). Left out where the browser has no full screen (e.g. iPhone Safari);
+  // webkit names for iPad Safari. The change events also catch Esc and system gestures.
+  const docEl = document.documentElement;
+  const fsEnabled = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+  const fsIcons = {               // 16 x 16 outline icons in the text colour
+    expand: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">' +
+            '<path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>',
+    collapse: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">' +
+              '<path d="M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4"/></svg>'
+  };
+  const fullscreen = L.control({position: "topright"});
+  let fsButton = null;
+  function setFsButton() {
+    if (!fsButton) return;
+    const on = fsElement() !== null;
+    const label = on ? C.fullscreen.fullscreen_exit_label : C.fullscreen.fullscreen_label;
+    fsButton.innerHTML = on ? fsIcons.collapse : fsIcons.expand;
+    fsButton.title = label;
+    fsButton.setAttribute("aria-label", label);
+    fsButton.setAttribute("aria-pressed", String(on));
+  }
+  fullscreen.onAdd = () => {
+    const div = L.DomUtil.create("div", "leaflet-bar fullscreen");
+    fsButton = L.DomUtil.create("a", "", div);
+    fsButton.href = "#";
+    fsButton.setAttribute("role", "button");
+    L.DomEvent.disableClickPropagation(div);
+    L.DomEvent.on(fsButton, "click", e => {
+      L.DomEvent.preventDefault(e);
+      let p;
+      if (fsElement()) p = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else p = docEl.requestFullscreen ? docEl.requestFullscreen() : docEl.webkitRequestFullscreen();
+      if (p && p.catch) p.catch(() => {});   // refused (e.g. inside a frame): stay as is, quietly
+    });
+    setFsButton();
+    return div;
+  };
+  function onFsChange() {
+    setFsButton();
+    map.invalidateSize();
+    checkLegendHeight();               // usually done by the resize event already; harmless twice
+  }
+  if (fsEnabled) {
+    fullscreen.addTo(map);
+    document.addEventListener("fullscreenchange", onFsChange);
+    document.addEventListener("webkitfullscreenchange", onFsChange);
+  }
+
+  // Legend: behind a small button on every screen. It starts closed on narrow screens (where it opens above the
+  // scenario switch) and in wide windows shorter than legend_collapse_below_px (a phone held sideways), open otherwise.
+  const legend = L.control({position: "bottomright"});
+  const legendShort = () => map.getSize().y < C.legend_collapse_below_px;
+  const legendDefault = () => !narrow && !legendShort();
+  let legendOpen = legendDefault(), wasShort = legendShort();
+  function checkLegendHeight() {       // re-set the legend only when the height crosses the limit, so a
+    const s = legendShort();           // reader's own choice survives an address bar or a small resize
+    if (s === wasShort) return;
+    wasShort = s;
+    if (narrow) return;
+    legendOpen = !s;
+    placeLegend();
+  }
+  map.on("resize", checkLegendHeight);   // also fires on rotation and on entering or leaving full screen
+  legend.onAdd = () => {
+    const div = L.DomUtil.create("div", "box legend");
+    div.innerHTML = `<button type="button" class="lt" aria-controls="legend-body"></button><div class="lb" id="legend-body"></div>`;
+    L.DomEvent.disableClickPropagation(div);
+    L.DomEvent.disableScrollPropagation(div);
+    div.querySelector(".lt").addEventListener("click", () => { legendOpen = !legendOpen; placeLegend(); });
+    return div;
+  };
+  legend.addTo(map);
+
+  function placeLegend() {
+    const div = legend.getContainer(), btn = div.querySelector(".lt");
+    const open = legendOpen;
+    div.classList.toggle("closed", !open);
+    btn.textContent = C.legend_button[open ? 1 : 0];
+    btn.setAttribute("aria-expanded", String(open));
+    // Lift the legend until it no longer overlaps the scenario switch (same bottom band on a phone).
+    div.style.marginBottom = "";
+    if (!narrow) return;
+    const a = div.getBoundingClientRect(), b = scenarioBox.getContainer().getBoundingClientRect();
+    const overlapX = a.left < b.right && b.left < a.right, overlapY = a.top < b.bottom && b.top < a.bottom;
+    if (overlapX && overlapY) div.style.marginBottom = `${10 + a.bottom - b.top + 8}px`;
+  }
+  function drawLegend() {
+    // The score classes in one row, low to high from left to right: each circle at its map size with
+    // its range underneath (circles centred in a band as tall as the largest); in a scenario with a
+    // closed chokepoint, the hollow "closed" circle comes last. The row wraps only if it cannot fit.
+    const col = 2 * Math.max(...C.marker_radius_px);
+    const num = v => v === 0 ? "0" : v.toFixed(1);
+    const item = (style, d, label) => `<div class="cls"><span class="c" style="height:${col}px"><i style="width:${d}px;` +
+                                      `height:${d}px;${style}"></i></span><span class="l">${label}</span></div>`;
+    const items = colours.map((c, i) => item(`background:${c};border:1px solid ${S.zero_marker}`,
+                                             2 * C.marker_radius_px[i], `${num(breaks[i])}–${num(breaks[i + 1])}`));
+    if (scenario.closed || closedId) items.push(item(`border:2px solid ${S.highlight}`, 2 * C.marker_radius_px[1], esc(C.closed_label)));
+    const rows = [`<div class="classes">${items.join("")}</div>`];
+    const h = Math.max(3, C.route.route_width_px[1] / 2);   // a mid-width line
+    const line = `<div class="row routes"><span class="c" style="width:${col}px"><i class="line" ` +
+                 `style="width:${col}px;height:${h}px;background:${C.route.route_colour};opacity:${C.route.route_opacity[1]}"></i></span>` +
+                 `${esc(C.route.route_legend)}</div>`;
+    // While the flow animation runs: a row with dashes moving over a line (as on the map).
+    let moving = "";
+    if (flow.on()) {
+      const F = C.flow, y = h / 2 + 1;
+      moving = `<div class="row"><span class="c" style="width:${col}px"><svg class="flow-key" width="${col}" height="${h + 2}" aria-hidden="true">` +
+               `<line x1="0" y1="${y}" x2="${col}" y2="${y}" stroke="${C.route.route_colour}" stroke-opacity="${C.route.route_opacity[1]}" stroke-width="${h}"/>` +
+               `<line x1="0" y1="${y}" x2="${col}" y2="${y}" stroke="${F.colour}" stroke-opacity="${F.opacity[1]}" ` +
+               `stroke-width="${Math.max(F.min_width_px, F.width_share * h)}" stroke-dasharray="${F.dash_px.join(" ")}" ` +
+               `style="--period:${-(F.dash_px[0] + F.dash_px[1])}px;animation-duration:${(F.dash_px[0] + F.dash_px[1]) / F.speed_px_s}s"/>` +
+               `</svg></span>${esc(F.legend)}</div>`;
+    }
+    legend.getContainer().querySelector(".lb").innerHTML = `<div class="t">Composite score</div>` + rows.join("") + line + moving;
+    placeLegend();
+  }
+
+  // ---------- Trade routes: one file per scenario, fetched the first time it is shown ----------
+  // Canvas lines in their own pane: above the land, below the circles. The file lists thin lines
+  // first, so busier lines are drawn on top.
+  map.createPane("routes").style.zIndex = 350;
+  const routeRenderer = L.canvas({pane: "routes", tolerance: C.route.route_tap_tolerance_px});
+  const routeLayers = {};              // scenario key -> L.geoJSON once loaded
+  let routeMax = null;                 // set once from the baseline file, so both scenarios share one scale:
+                                       // a line looks thicker in the Red Sea view only if it carries more trade
+  let routePopup = null;
+
+  // Width and opacity grow on one square-root value scale, so main corridors stand out and
+  // thin open-ocean lines recede. Step 5 (S3): a closure can make a line busier than the baseline's busiest;
+  // its width keeps growing (cap false), its opacity stops at the top of its range. No Baseline or Red Sea line
+  // passes the baseline's busiest, so those views draw as before.
+  const routeScale = (v, [lo, hi], cap = true) => {
+    const s = Math.sqrt(Math.max(0, v) / routeMax);
+    return lo + (hi - lo) * (cap ? Math.min(1, s) : s);
+  };
+
+  // Compass bearing (degrees, 0 = north, 90 = east) of a line's drawn direction where it was tapped:
+  // the screen angle of its nearest piece. Web Mercator keeps angles true, so this is the real bearing.
+  function bearingAt(layer, latlng) {
+    const at = map.latLngToLayerPoint(latlng);
+    let best = Infinity, bearing = 0;
+    const lines = layer.getLatLngs();
+    for (const line of (Array.isArray(lines[0]) ? lines : [lines])) {
+      const pts = line.map(ll => map.latLngToLayerPoint(ll));
+      for (let i = 0; i + 1 < pts.length; i++) {
+        const d = L.LineUtil.pointToSegmentDistance(at, pts[i], pts[i + 1]);
+        if (d < best && !pts[i].equals(pts[i + 1])) {
+          best = d;
+          bearing = Math.atan2(pts[i + 1].x - pts[i].x, pts[i].y - pts[i + 1].y) * 180 / Math.PI;   // screen y points down
+        }
+      }
+    }
+    return (bearing + 360) % 360;
+  }
+
+  // The pop-up's direction part: the larger direction first, or "all ..." on a one-way line. In the
+  // settings' wording {name} is a direction name as written in direction_names, {Name} the same with a capital.
+  function directionText(p, layer, latlng) {
+    const R = C.route, names = R.direction_names;
+    if (!has(p.value_forward) || !has(p.value_backward)) return esc(R.route_popup_no_direction);
+    const i = Math.round(bearingAt(layer, latlng) / 90) % 4;
+    const fwd = [names[i], p.value_forward], bwd = [names[(i + 2) % 4], p.value_backward];
+    const [a, b] = fwd[1] >= bwd[1] ? [fwd, bwd] : [bwd, fwd];
+    const fill = (text, key, name) => text.replace(`{${key}}`, esc(name))
+      .replace(`{N${key.slice(1)}}`, esc(name.charAt(0).toUpperCase() + name.slice(1)));
+    if (b[1] <= 0) return fill(esc(R.route_popup_one_way), "name", a[0]);
+    return fill(fill(esc(R.route_popup_two_way), "name_a", a[0]), "name_b", b[0])
+      .replace("{value_a}", usdTight(a[1])).replace("{value_b}", usdTight(b[1]));
+  }
+
+  function routeLayer(gj) {
+    return L.geoJSON(gj, {
+      pane: "routes", renderer: routeRenderer,
+      style: f => ({color: C.route.route_colour, weight: routeScale(f.properties.value_usd, C.route.route_width_px, false),
+                    opacity: routeScale(f.properties.value_usd, C.route.route_opacity),
+                    lineCap: "round", lineJoin: "round"}),
+      onEachFeature: (f, l) => l.on("click", e => {
+        L.DomEvent.stop(e);              // as Leaflet's own bindPopup: the map's click must not close it
+        e.originalEvent._routeClick = true;
+        closeDetails();
+        const text = esc(C.route.route_popup).replace("{value}", `<b>${usdTight(f.properties.value_usd)}</b>`)
+          .replace("{directions}", directionText(f.properties, l, e.latlng));
+        const closedLine = closedId ? `<p class="with">${fmt(CL.route_popup_closed, {name: esc(shortName(closedId))})}</p>` : "";
+        routePopup = L.popup({maxWidth: 260, autoPanPadding: [20, 20]})
+          .setLatLng(e.latlng)
+          .setContent(`<div class="rp">${closedLine}${text}<p class="note">${esc(C.route.route_popup_note)}</p></div>`)
+          .openOn(map);
+      })
+    });
+  }
+
+  // One file per route view: a scenario's, or (step 5) the Baseline with one chokepoint closed. Each is fetched
+  // once and kept (a second Close of the same chokepoint is instant). The first scenario's file (the baseline,
+  // loaded at start) fixes the width scale, so every other file waits for it.
+  const routeLoads = {};               // key -> promise of the layer while its file is on its way
+  const firstRoutes = () => [C.scenarios[0].key, C.data[C.scenarios[0].routes]];
+  function fetchRoutes(key, url) {
+    if (routeLayers[key]) return Promise.resolve(routeLayers[key]);
+    if (!routeLoads[key]) {
+      const file = fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+      const ready = key === firstRoutes()[0] ? file : Promise.all([file, fetchRoutes(...firstRoutes())]).then(([gj]) => gj);
+      routeLoads[key] = ready.then(gj => {
+        if (routeMax === null) routeMax = Math.max(...gj.features.map(f => f.properties.value_usd));
+        const l = routeLayer(gj);
+        l.flowData = gj;
+        routeLayers[key] = l;
+        return l;
+      }).finally(() => { delete routeLoads[key]; });   // after a failure the next try fetches again
+    }
+    return routeLoads[key];
+  }
+
+  // Show the routes of the scenario, or of the Baseline with closedId closed. The routes on show stay until the
+  // new ones are ready, so the map never goes blank; a file that arrives after a later choice is not shown.
+  let routeWant = null;
+  function showRoutes() {
+    const key = closedId ? "closed:" + closedId : scenario.key;
+    const url = closedId ? CL.closures[closedId].file : C.data[scenario.routes];
+    routeWant = key;
+    if (routePopup) { map.closePopup(routePopup); routePopup = null; }
+    return fetchRoutes(key, url).then(l => {
+      if (routeWant !== key) return;
+      for (const k in routeLayers) if (k !== key && map.hasLayer(routeLayers[k])) map.removeLayer(routeLayers[k]);
+      if (!map.hasLayer(l)) l.addTo(map);
+      flow.setData(l.flowData);
+    });
+  }
+  const routeError = err => { $("noroute").hidden = false; $("noroute").textContent = `Could not load the routes (${err.message}).`; };
+
+  // ---------- Flow animation (step 4c): moving dashes over the route lines ----------
+  // A canvas of its own (Leaflet's canvas cannot move dashes) in a pane above the routes and below the
+  // zones, which taps go through. Lines are projected once per zoom (world pixels); each frame only
+  // moves the dashes. It stops while the map moves (the last frame slides with a drag, a zoom clears
+  // it) and starts again when the map stops. value_forward / value_backward refer to each line's drawn
+  // direction (export port to import port along the route); lines with neither are never animated.
+  // Off at start when the system asks for reduced motion, following that setting while the page is
+  // open; the checkbox works either way.
+  const flow = (function () {
+    const F = C.flow, row = $("flow-row"), box = $("flow-box");
+    const off = {setData() {}, on: () => false};
+    if (F.mode === "none") return off;
+    map.createPane("flow").style.zIndex = 400;
+    const canvas = L.DomUtil.create("canvas", "", map.getPane("flow"));
+    const ctx = canvas.getContext("2d");
+    const period = F.dash_px[0] + F.dash_px[1];
+    let data = null;                   // the shown scenario's lines: {parts: [[latlng...]], f, b, v}
+    let buckets = [], laneZoom = null, origin = L.point(0, 0);
+    let frameReq = null, last = 0;
+    const t0 = performance.now();
+    const stats = {frames: 0, drawMs: 0, maxMs: 0, since: performance.now(), lanes: 0, drawn: 0};
+    const counter = location.hash === "#" + F.fps_hash ? L.DomUtil.create("div", "", document.body) : null;
+    if (counter) counter.id = "fps";
+    window.__flow = {stats, reset() { Object.assign(stats, {frames: 0, drawMs: 0, maxMs: 0, since: performance.now()}); }};
+
+    // The share of the busiest line a direction needs to move at this zoom.
+    function minShare(z) {
+      let s = F.min_share_by_zoom[0][1];
+      for (const [from, share] of F.min_share_by_zoom) if (z >= from) s = share;
+      return s;
+    }
+
+    function setData(gj) {
+      data = !gj ? null : gj.features.map(f => {
+        const g = f.geometry, p = f.properties;
+        const parts = g.type === "LineString" ? [g.coordinates] : g.coordinates;
+        return {parts: parts.map(c => c.map(([lon, lat]) => L.latLng(lat, lon))),
+                f: p.value_forward, b: p.value_backward, v: p.value_usd};
+      });
+      laneZoom = null;
+      restart();
+    }
+
+    // A line's points in world pixels at zoom z, dropping points under a pixel from the last one kept.
+    function project(latlngs, z) {
+      const out = [];
+      let px = null, py = null;
+      latlngs.forEach((ll, i) => {
+        const p = map.project(ll, z);
+        if (px === null || i === latlngs.length - 1 || Math.abs(p.x - px) + Math.abs(p.y - py) >= 1) {
+          out.push(p.x, p.y); px = p.x; py = p.y;
+        }
+      });
+      return out;
+    }
+
+    // The same line moved d pixels to the right of its drawn direction (negative d: to the left).
+    function shift(p, d) {
+      const n = p.length / 2, out = new Array(p.length);
+      const normal = i => {             // right-hand unit normal of the piece from point i to i + 1 (y points down)
+        const dx = p[2 * i + 2] - p[2 * i], dy = p[2 * i + 3] - p[2 * i + 1], l = Math.hypot(dx, dy) || 1;
+        return [-dy / l, dx / l];
+      };
+      for (let i = 0; i < n; i++) {
+        const a = normal(Math.max(0, i - 1)), b = normal(Math.min(n - 2, i));
+        let mx = a[0] + b[0], my = a[1] + b[1];
+        const ml = Math.hypot(mx, my) || 1;
+        mx /= ml; my /= ml;
+        const k = d / Math.max(0.5, mx * b[0] + my * b[1]);   // keep the gap at corners, within reason
+        out[2 * i] = p[2 * i] + mx * k;
+        out[2 * i + 1] = p[2 * i + 1] + my * k;
+      }
+      return out;
+    }
+
+    function reversed(p) {
+      const out = [];
+      for (let i = p.length - 2; i >= 0; i -= 2) out.push(p[i], p[i + 1]);
+      return out;
+    }
+
+    // Lanes at zoom z: which directions move, their offset, width and opacity, grouped into buckets
+    // of equal style so that each bucket is drawn with one stroke.
+    function buildLanes(z) {
+      const lanes = [];
+      const threshold = minShare(z) * routeMax;
+      const lanesHere = F.mode === "lanes" && z >= F.lanes_min_zoom;
+      for (const l of data) {
+        if (!has(l.f) || !has(l.b)) continue;
+        const want = [];                 // [value, direction (+1 drawn, -1 against), offset sign]
+        if (lanesHere) {
+          const fw = l.f >= threshold, bw = l.b >= threshold;
+          if (fw) want.push([l.f, 1, bw ? 1 : 0]);
+          if (bw) want.push([l.b, -1, fw ? 1 : 0]);
+        } else {
+          const v = Math.max(l.f, l.b);
+          if (v >= threshold) want.push([v, l.f >= l.b ? 1 : -1, 0]);
+        }
+        if (!want.length) continue;
+        const pts = l.parts.map(c => project(c, z)).filter(p => p.length >= 4);
+        const gap = Math.max(routeScale(l.v, C.route.route_width_px, false) / 4, F.lane_gap_px);
+        for (const [v, dir, side] of want) {
+          const w = Math.max(F.min_width_px, F.width_share * routeScale(v, C.route.route_width_px, false));
+          const a = routeScale(v, F.opacity);
+          for (const p0 of pts) {
+            let p = side ? shift(p0, dir * gap) : p0;   // each lane keeps to the right of its own travel
+            if (dir < 0) p = reversed(p);
+            let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+            for (let j = 0; j < p.length; j += 2) {
+              x0 = Math.min(x0, p[j]); x1 = Math.max(x1, p[j]); y0 = Math.min(y0, p[j + 1]); y1 = Math.max(y1, p[j + 1]);
+            }
+            lanes.push({p, w, a, box: [x0 - w, y0 - w, x1 + w, y1 + w]});
+          }
+        }
+      }
+      const byKey = new Map();
+      for (const ln of lanes) {
+        const w = Math.round(ln.w * 4) / 4, a = Math.round(ln.a * 20) / 20, key = `${w}|${a}`;
+        if (!byKey.has(key)) byKey.set(key, {w, a, lanes: []});
+        byKey.get(key).lanes.push(ln);
+      }
+      buckets = [...byKey.values()].sort((x, y) => x.a - y.a);   // fainter first, brighter on top
+      stats.lanes = lanes.length;
+      laneZoom = z;
+    }
+
+    // Size and place the canvas over the map window; called when the map stops moving.
+    function place() {
+      const size = map.getSize(), r = Math.min(window.devicePixelRatio || 1, F.max_pixel_ratio);
+      L.DomUtil.setPosition(canvas, map.containerPointToLayerPoint([0, 0]));
+      if (canvas.width !== Math.round(size.x * r) || canvas.height !== Math.round(size.y * r)) {
+        canvas.width = Math.round(size.x * r); canvas.height = Math.round(size.y * r);
+        canvas.style.width = size.x + "px"; canvas.style.height = size.y + "px";
+      }
+      ctx.setTransform(r, 0, 0, r, 0, 0);
+      origin = map.getPixelBounds().min;
+      if (laneZoom !== map.getZoom()) buildLanes(map.getZoom());
+    }
+
+    function frame(now) {
+      const start = performance.now(), size = map.getSize();
+      ctx.clearRect(0, 0, size.x, size.y);
+      ctx.save();
+      ctx.translate(-origin.x, -origin.y);
+      ctx.strokeStyle = F.colour;
+      ctx.lineCap = "butt"; ctx.lineJoin = "round";
+      ctx.setLineDash(F.dash_px);
+      ctx.lineDashOffset = -((now - t0) / 1000 * F.speed_px_s % period);   // negative: along the path
+      const vx0 = origin.x, vy0 = origin.y, vx1 = origin.x + size.x, vy1 = origin.y + size.y;
+      let drawn = 0;
+      for (const bk of buckets) {
+        ctx.lineWidth = bk.w;
+        ctx.globalAlpha = bk.a;
+        ctx.beginPath();
+        for (const ln of bk.lanes) {
+          const b = ln.box;
+          if (b[2] < vx0 || b[0] > vx1 || b[3] < vy0 || b[1] > vy1) continue;   // off screen
+          const p = ln.p;
+          ctx.moveTo(p[0], p[1]);
+          for (let j = 2; j < p.length; j += 2) ctx.lineTo(p[j], p[j + 1]);
+          drawn++;
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+      const ms = performance.now() - start;
+      stats.frames++; stats.drawMs += ms; stats.maxMs = Math.max(stats.maxMs, ms); stats.drawn = drawn;
+      if (counter && now - stats.since >= 1000) {
+        const s = (now - stats.since) / 1000;
+        counter.textContent = `${(stats.frames / s).toFixed(1)} fps · draw ${(stats.drawMs / stats.frames).toFixed(1)} ms ` +
+                              `(max ${stats.maxMs.toFixed(1)}) · ${drawn}/${stats.lanes} lanes · zoom ${map.getZoom()}`;
+        window.__flow.reset();
+      }
+    }
+
+    function tick(now) {
+      frameReq = requestAnimationFrame(tick);
+      // Frame cap on a steady schedule: a frame is due every 1000 / max_fps ms (4 ms early is fine, so
+      // screen-refresh jitter never skips a frame); after a stall the schedule starts again from now.
+      const step = 1000 / F.max_fps;
+      if (now - last < step - 4) return;
+      last = now - last > 2 * step ? now : last + step;
+      frame(now);
+    }
+
+    function stop(clear) {
+      if (frameReq !== null) cancelAnimationFrame(frameReq);
+      frameReq = null;
+      if (clear) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function restart() {
+      stop(true);
+      if (!box.checked || !data || routeMax === null || map._animatingZoom) return;
+      place();
+      frameReq = requestAnimationFrame(tick);
+    }
+
+    // On or off: the checkbox (reduced motion sets it, the reader can change it); the legend row follows.
+    function setOn(on) {
+      box.checked = on;
+      restart();
+      drawLegend();
+    }
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    row.hidden = false;
+    $("flow-label").textContent = F.label;
+    box.checked = !reduce.matches;     // also after a reload that keeps form state
+    box.addEventListener("change", () => setOn(box.checked));
+    const onReduce = () => setOn(!reduce.matches);
+    if (reduce.addEventListener) reduce.addEventListener("change", onReduce);
+    else reduce.addListener(onReduce);   // older Safari
+    map.on("movestart", () => stop(false));   // a drag slides the last frame with the map
+    map.on("zoomstart", () => stop(true));
+    map.on("moveend resize", restart);
+    return {setData, on: () => box.checked};
+  })();
+
+  // ---------- Zones and gate lines: one file, fetched the first time the box is ticked ----------
+  // Own pane: above the routes, below the circles; not interactive.
+  map.createPane("zones").style.zIndex = 450;
+  let zonesLayer = null;
+  const zonesBox = $("zones-box");
+  $("zones-label").textContent = C.zones.zones_label;
+  $("zones-note").textContent = C.zones.zones_note;
+  zonesBox.checked = false;            // off at start, also after a reload that keeps form state
+  zonesBox.addEventListener("change", () => {
+    if (!zonesBox.checked) { if (zonesLayer) map.removeLayer(zonesLayer); return; }
+    if (zonesLayer) { zonesLayer.addTo(map); return; }
+    const z = C.zones.zone_style;
+    fetch(C.data.zones)
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(gj => {
+        zonesLayer = L.geoJSON(gj, {
+          pane: "zones", interactive: false,
+          style: f => f.properties.kind === "gate"
+            ? {color: S.highlight, weight: z.gate_weight, opacity: z.opacity, lineCap: "round"}
+            : {color: S.highlight, weight: z.weight, opacity: z.opacity, fillColor: S.highlight, fillOpacity: z.fill_opacity}
+        });
+        if (zonesBox.checked) zonesLayer.addTo(map);   // still ticked when the file arrives
+      })
+      .catch(err => { $("zones-note").textContent = `Could not load the zones (${err.message}).`; });
+  });
+
+  // ---------- Chokepoints ----------
+  let features = [];
+  const layer = L.layerGroup().addTo(map);
+  const markers = new Map();
+
+  // One of the three component scores as a small bar: its name above, the bar and its value (0-1) below.
+  // The name and value are text, so a screen reader reads "Volume 0.92"; the bar itself is decoration.
+  function mini(label, value, colour) {
+    return `<div class="mini"><span class="l">${esc(label)}</span><span class="r"><span class="track" aria-hidden="true">` +
+           `<span class="fill" style="width:${(100 * value).toFixed(1)}%;background:${colour}"></span></span>` +
+           `<span class="v">${value.toFixed(2)}</span></span></div>`;
+  }
+
+  // The card as [heading, body]: the sheet keeps the heading fixed above the scrolling body. Compact: rank and
+  // short name, the score (or "closed in this scenario"), three small bars and the buttons; More details
+  // (shown while `expanded`) holds the full name and the full details.
+  // Every label comes from outputs.web.card (K).
+  let expanded = false;                // More details open; kept while the same card redraws
+  const K = C.card;
+  // The score line's text: compact without the rank (the heading shows it), expanded with "rank 1 of 27".
+  function scoreLine(p) {
+    return fmt(expanded ? K.score_expanded : K.score_compact,
+               {score: p[scenario.score].toFixed(3), rank: p[scenario.rank], n: features.length, scenario: esc(scenario.label)});
+  }
+  function details(p) {
+    const sc = scenario, n = features.length;
+    const closed = sc.closed && p[sc.closed];
+    const others = C.scenarios.filter(s => s !== sc);
+    let head = `<h3>${closed ? esc(p.short_name) : fmt(K.heading, {rank: p[sc.rank], name: esc(p.short_name)})}</h3>`;
+    head += closed
+      ? `<div class="sub"><span class="closed">${esc(C.closed_heading)}</span> · ${fmt(K.closed_rank, {rank: p[sc.rank], n})}</div>`
+      : `<div class="sub"><span class="sw" style="background:${colours[scoreClass(p[sc.score])]}" aria-hidden="true"></span>` +
+        `<span class="score-line">${scoreLine(p)}</span></div>`;
+    const names = C.exposure_kinds.map(k => k[0]);
+    let h = `<div class="minis">${mini(names[0], p[sc.trade], S.route)}${mini(names[1], p.score_conflict, S.highlight)}` +
+            `${mini(names[2], p.score_redund, S.redundancy)}</div>`;
+    // Step 5 (S3): Close / Reopen (not on a chokepoint the scenario itself closes). With no closure file
+    // (Bering) a note stands in place of the button; in another scenario a note says Close switches to the
+    // Baseline first; a failed Close leaves its message here.
+    const cid = p.chokepoint_id, name = esc(p.short_name);
+    // The impact box comes after the buttons, so a card made shorter to fit (a phone held sideways) keeps the
+    // buttons in view and scrolls the box (fitTaller never makes it shorter than the buttons).
+    let closeButton = "", noteBefore = "", noteAfter = "", impact = "";
+    if (closeOn && !closed) {
+      if (closedId === cid) impact = impactBlock(p);
+      if (!CL.closures[cid]) noteBefore = `<p class="cnote">${fmt(K.close_none, {name})}</p>`;
+      else {
+        const busy = closingId === cid, isClosed = closedId === cid;
+        const aria = busy ? "" : ` aria-label="${fmt(isClosed ? K.reopen_aria : K.close_aria, {name})}"`;
+        closeButton = `<button type="button" data-action="close"${aria}${busy ? ' aria-busy="true"' : ""}>` +
+                      `${esc(isClosed ? K.reopen : busy ? K.close_loading : K.close)}</button>`;
+        if (sc !== C.scenarios[0]) noteAfter += `<p class="cnote">${esc(K.close_preset_note)}</p>`;
+        if (closeError && closeError.id === cid) noteAfter += `<p class="cerr">${esc(closeError.text)}</p>`;
+      }
+    }
+    h += noteBefore + `<div class="actions">${closeButton}<button type="button" data-action="more" aria-expanded="${expanded}" ` +
+         `aria-controls="card-more">${esc(expanded ? K.collapse : K.expand)}</button></div>` + noteAfter + impact;
+    h += `<div class="more" id="card-more"${expanded ? "" : " hidden"}><p class="full">${esc(p.name)}</p><dl>`;
+
+    h += `<dt>${esc(K.trade_label)}</dt><dd>` +
+         `${fmt(K.trade_text, {value: usd(p[sc.trade_value]), share: pct(p[sc.trade_share], p[sc.trade_value] > 0)})}</dd>`;
+    h += `<dt>${fmt(K.events_label, {ring_km: C.ring_km})}</dt><dd>` +
+         `${fmt(K.events_text, {violent: int(p.viol_n_250), tension: int(p.tens_n_250)})}</dd>`;
+
+    let detour;
+    if (p.score_redund_filled) detour = esc(K.closes_none);
+    else {
+      const parts = [];
+      if (has(p.redund_penalty_routed_pct) && p.redund_noalt_pct < 100)
+        parts.push(fmt(K.closes_longer, {pct: p.redund_penalty_routed_pct.toFixed(1)}));
+      if (p.redund_noalt_pct > 0) parts.push(fmt(K.closes_no_alt, {share: pct(p.redund_noalt_pct)}));
+      detour = parts.join("; ");
+      detour = detour.charAt(0).toUpperCase() + detour.slice(1);
+    }
+    h += `<dt>${esc(K.closes_label)}</dt><dd>${detour}</dd>`;
+    if (has(p.impact_days)) {
+      const days = v => v.toFixed(1);
+      h += `<dt>${esc(K.days_label)}</dt><dd>${days(p.impact_days)}${range(p.impact_days_low, p.impact_days_high, days)}</dd>`;
+      h += `<dt>${esc(K.voyage_cost_label)}</dt><dd>${usd(p.impact_voyage_cost)}${usdRange(p.impact_voyage_cost_low, p.impact_voyage_cost_high)}</dd>`;
+      h += `<dt>${esc(K.holding_cost_label)}</dt><dd>${usd(p.impact_holding_cost)}${usdRange(p.impact_holding_cost_low, p.impact_holding_cost_high)}</dd>`;
+    } else {
+      h += `<dt>${esc(K.no_cost_label)}</dt><dd>${fmt(K.no_cost_text, {note: esc(p.impact_note || K.no_cost_note)})}</dd>`;
+    }
+    for (const o of others) {
+      const oc = o.closed && p[o.closed];
+      h += `<dt>${esc(o.label)}</dt><dd>${fmt(oc ? K.other_scenario_closed : K.other_scenario, {rank: p[o.rank], n})}</dd>`;
+    }
+    h += `<dt>${esc(K.sensitivity_label)}</dt><dd>${fmt(K.sensitivity_text, {one_min: p.sens_rank_min, one_max: p.sens_rank_max,
+                                                                         grid_min: p.sens_grid_rank_min, grid_max: p.sens_grid_rank_max})}</dd>`;
+    return [head, h + `</dl></div><div class="scrollhint" aria-hidden="true" hidden><span>${esc(K.scroll_hint)}</span></div>`];
+  }
+
+  // Step 5 (S3): what closing this chokepoint does (the capstone's S08b figures; scores not recomputed). Money
+  // and days as in More details. No sea alternative: no time or cost (impact_note), and the trade left without
+  // a sea route; port-in-zone trade (Decision 10c) and gated straits get a note.
+  function impactBlock(p) {
+    const info = CL.closures[p.chokepoint_id], name = esc(p.short_name);
+    let h = `<div class="impact"><h4>${fmt(K.impact_title, {name})}</h4><dl>`;
+    if (has(p.impact_days)) {
+      const days = v => v.toFixed(1);
+      h += `<dt>${esc(K.impact_days_label)}</dt><dd>${days(p.impact_days)}${range(p.impact_days_low, p.impact_days_high, days)}</dd>`;
+      h += `<dt>${esc(K.impact_cost_label)}</dt><dd>${usd(p.impact_voyage_cost)}${usdRange(p.impact_voyage_cost_low, p.impact_voyage_cost_high)}</dd>`;
+    } else {
+      h += `<dt>${esc(K.no_cost_label)}</dt><dd>${fmt(K.no_cost_text, {note: esc(p.impact_note || K.no_cost_note)})}</dd>`;
+    }
+    if (p.impact_value_costed > 0) h += `<dt>${esc(K.impact_rerouted_label)}</dt><dd>${usd(p.impact_value_costed)}</dd>`;
+    if (p.redund_value_noroute > 0)
+      h += `<dt>${esc(K.impact_noroute_label)}</dt><dd>${fmt(K.impact_noalt, {value: usd(p.redund_value_noroute), pct: pct(p.redund_noalt_pct)})}</dd>`;
+    h += "</dl>";
+    if (p.redund_value_portzone > 0)
+      h += `<p class="cnote">${fmt(K.impact_portzone, {value: usd(p.redund_value_portzone), ports: esc(info.zone_ports || "")})}</p>`;
+    if (info.gated) h += `<p class="cnote">${esc(K.close_gated_note)}</p>`;
+    return h + `<p class="cnote">${esc(K.close_scores_note)}</p></div>`;
+  }
+
+  function icon(p) {
+    const sc = scenario, closed = (sc.closed && p[sc.closed]) || p.chokepoint_id === closedId;
+    const k = scoreClass(p[sc.score]), fill = colours[k];
+    const numbered = p[sc.rank] <= C.top_n_labels;
+    const r = numbered ? Math.max(C.marker_radius_px[k], C.rank_min_radius_px) : C.marker_radius_px[k];
+    const box = 2 * Math.max(r, C.hit_radius_px);
+    const style = closed
+      ? `width:${2 * r}px;height:${2 * r}px;border:2px solid ${S.highlight};background:transparent;color:${S.highlight}`
+      : `width:${2 * r}px;height:${2 * r}px;background:${fill};border:1px solid ${S.zero_marker};color:${numberColour(fill)}`;
+    return L.divIcon({className: "cp", iconSize: [box, box], popupAnchor: [0, -r],
+                      html: `<span style="${style}">${numbered ? p[sc.rank] : ""}</span>`});
+  }
+
+  // ---------- Details: a pop-up on wide screens, a bottom sheet on narrow ones ----------
+  const sheet = $("sheet"), sheetHead = $("sheet-head"), sheetBody = $("sheet-body");
+  let openId = null;                 // chokepoint whose details are showing
+  let cardPopup = null, cardMaxHeight = 0;   // wide screens: the card's pop-up and its starting maxHeight
+  let opener = null;                 // what opened the card ({kind: "marker" | "list", id}): focus returns there on Escape
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function closeDetails() {
+    openId = null;
+    sheet.classList.remove("open");
+    sheetHead.innerHTML = sheetBody.innerHTML = "";   // so the card's ids exist once only
+    map.closePopup();
+    cardPopup = null;
+  }
+
+  // Keyboard: back to the circle or list row that opened the card (the circle if the list is hidden).
+  function returnFocus(o) {
+    if (!o) return;
+    let el = null;
+    if (o.kind === "list" && !panel.classList.contains("collapsed")) el = $("ranks").querySelector(`button[data-id="${o.id}"]`);
+    if (!el && markers.has(o.id)) el = markers.get(o.id).getElement();
+    if (el) el.focus({preventScroll: true});
+  }
+
+  // The card's button that has focus (its data-action), so a redraw can put focus back on the same button.
+  function cardFocus() {
+    const a = document.activeElement;
+    return a && a.dataset && a.dataset.action && a.closest(".pp") ? a.dataset.action : null;
+  }
+  function cardRoot() { return narrow ? sheet : (cardPopup && cardPopup.getElement()); }
+  function focusCard(action) {
+    const root = cardRoot(), el = action && root && root.querySelector(`[data-action="${action}"]`);
+    if (el) el.focus({preventScroll: true});
+  }
+  // The scroll hint: shown while the card's scrolling part (the pop-up's content, or the sheet's body) has more
+  // below; checked after every fit and on every scroll.
+  function cardScroller() {
+    if (narrow) return sheet.classList.contains("open") ? sheetBody : null;
+    return cardPopup && cardPopup.getElement() ? cardPopup.getElement().querySelector(".leaflet-popup-content") : null;
+  }
+  function updateScrollHint() {
+    const sc = cardScroller(), hint = sc && sc.querySelector(".scrollhint");
+    if (!hint) return;
+    sc.onscroll = updateScrollHint;
+    hint.hidden = !(sc.scrollHeight - sc.clientHeight - sc.scrollTop > 4);
+  }
+  function wireCard() {
+    const root = cardRoot(), more = root && root.querySelector('[data-action="more"]');
+    if (more) more.addEventListener("click", toggleMore);
+    const close = root && root.querySelector('[data-action="close"]');
+    if (close) close.addEventListener("click", onCloseButton);
+    if (root) { const sw = root.querySelector(".sw"), shut = root.querySelector(".impact, .sub .closed");   // step 3b: top edge
+      root.style.setProperty("--edge", shut || !sw ? "#ffb000" : sw.style.backgroundColor); }
+  }
+
+  // ---------- Close / Reopen (step 5, S3) ----------
+  // One chokepoint at a time, on the Baseline: closing another reopens the first; Close inside another scenario
+  // switches to the Baseline first. The file is fetched on the first Close (the button reads "Closing…" and the
+  // routes on show stay meanwhile); scores and ranks are not recomputed. Changes are announced in a polite
+  // live region. The click's own work waits until the click is over (setTimeout), so the card is never
+  // rebuilt under a click still on its way (see toggleMore).
+  const announcer = $("announce");
+  function announce(text) {
+    if (!text) return;
+    announcer.textContent = "";          // cleared first, so the same words are read again
+    setTimeout(() => { announcer.textContent = text; }, 50);
+  }
+  const shortName = id => (features.find(f => f.properties.chokepoint_id === id) || {properties: {short_name: id}}).properties.short_name;
+  function onCloseButton(e) {
+    L.DomEvent.stopPropagation(e);     // the card's own click: never the map's
+    const id = openId;
+    if (!id) return;
+    setTimeout(() => { if (closedId === id) reopen(); else if (closingId !== id) closeChokepoint(id); }, 0);
+  }
+  function closeChokepoint(id) {
+    closingId = id;
+    closeError = null;
+    refreshCard();
+    fetchRoutes("closed:" + id, CL.closures[id].file).then(() => {
+      if (closingId !== id) return;    // a later Close, a Reopen or a scenario switch came first
+      const was = closedId, base = C.scenarios[0], switching = scenario !== base;
+      closingId = null;
+      if (switching) setScenario(base);
+      closedId = id;
+      showRoutes().catch(routeError);
+      draw(false);
+      refreshCard();
+      const A = CL.close_announce;
+      announce([switching ? fill(A.switched, {scenario: base.label}) : "",
+                was && was !== id ? fill(A.reopened, {name: shortName(was)}) : "",
+                fill(A.closed, {name: shortName(id)})].filter(Boolean).join(" "));
+    }).catch(err => {
+      if (closingId !== id) return;
+      closingId = null;
+      closeError = {id, text: fill(K.close_error, {name: shortName(id), error: err.message})};
+      refreshCard();
+      announce(closeError.text);
+    });
+  }
+  function reopen() {
+    const was = closedId;
+    closedId = closingId = closeError = null;
+    if (!was) { refreshCard(); return; }
+    showRoutes().catch(routeError);
+    draw(false);
+    refreshCard();
+    announce(fill(CL.close_announce.reopened, {name: shortName(was)}));
+  }
+  // The scenario box's status line: "Suez closed · Reopen" while a chokepoint is closed.
+  function setCloseStatus() {
+    if (!closeOn) return;
+    const st = scenarioDiv.querySelector(".cstatus"), btn = st.querySelector("button");
+    st.hidden = !closedId;
+    if (!closedId) return;
+    st.querySelector(".ct").textContent = fill(CL.close_status, {name: shortName(closedId)});
+    btn.textContent = K.reopen;
+    btn.setAttribute("aria-label", fill(K.reopen_aria, {name: shortName(closedId)}));
+  }
+
+  // The open card redrawn in place after Close, Reopen or their loading or error state (as More details: the
+  // pop-up keeps its element, starts again from its full height allowance and is fitted without zooming; the
+  // sheet moves the map only if the circle would end up under it). Focus goes back to the same button.
+  function refreshCard() {
+    const root = cardRoot();
+    if (!openId || !root) return;
+    const focused = cardFocus(), m = markers.get(openId), [head, body] = details(m.feature);
+    if (narrow) {
+      sheetHead.innerHTML = head;
+      sheetBody.innerHTML = body;
+      wireCard();
+      const a = freeArea(), pt = map.latLngToContainerPoint(m.getLatLng());
+      const r = m.getElement().firstChild.offsetHeight / 2;
+      if (pt.y + r > a.height - a.bottom || pt.y - r < a.top) placeAboveSheet(m);
+    } else {
+      cardPopup.getContent().innerHTML = head + body;
+      wireCard();
+      cardPopup.options.maxHeight = cardMaxHeight;
+      cardPopup.update();
+      if (!fitTaller(m, cardPopup)) fitCard(m, cardPopup);
+    }
+    focusCard(focused);
+    updateScrollHint();
+  }
+
+  // Narrow screens: pan so the circle sits in the middle of the map left visible above the sheet.
+  // Narrow screens: put the tapped circle in the middle of the map left visible above the sheet (compact or
+  // expanded). Where the pan limits do not let the map move that far (at the opening zoom the whole world
+  // is shorter than the screen), zoom in round the circle one zoomSnap step at a time, only as far as needed
+  // for the circle to sit in the visible map above the sheet, up to the map's maximum zoom. Each zoom is tried
+  // on paper (the pan limits projected at that zoom), so the map moves once: animated as before, or at once
+  // when the system asks for reduced motion.
+  function placeAboveSheet(m) {
+    const a = freeArea(), W = a.width, H = a.height, ll = m.getLatLng();
+    const r = m.getElement().firstChild.offsetHeight / 2 + 2;          // the circle and a little room
+    const tx = W / 2, ty = (a.top + (H - a.bottom)) / 2;               // middle of the visible map
+    const mb = map.options.maxBounds, snap = map.options.zoomSnap || 0.5;
+    const z0 = map.getZoom(), zMax = map.getMaxZoom();
+    // At zoom z: the view's top edge (world pixels) once the north-south pan limit is applied, and where
+    // the circle then sits on screen.
+    function at(z) {
+      const p = map.project(ll, z), nw = map.project(mb.getNorthWest(), z), se = map.project(mb.getSouthEast(), z);
+      const top = se.y - nw.y >= H ? Math.min(Math.max(p.y - ty, nw.y), se.y - H) : (nw.y + se.y - H) / 2;
+      return {z, p, top, y: p.y - top};
+    }
+    let best = at(z0);                                                 // no zoom fits: pan as far as allowed
+    for (let z = z0; z <= zMax + 1e-9; z += snap) {
+      const s = at(z);
+      if (s.y - r >= a.top && s.y + r <= H - a.bottom) { best = s; break; }   // fits above the sheet at this zoom
+    }
+    const centre = map.unproject(L.point(best.p.x - tx + W / 2, best.top + H / 2), best.z);
+    map.setView(centre, best.z, reducedMotion.matches ? {animate: false} : undefined);   // otherwise Leaflet's default
+  }
+
+  // More details / Less: the open card is changed in place (the details part shown or hidden, the button's
+  // label, the score line), never rebuilt. Rebuilding it removed the button while its click was still on its
+  // way to the map; Leaflet then could not tell the click came from inside the pop-up, took it for a click
+  // on the empty map and closed the card (the bug of 9 Dec 2026). Wide screens: the pop-up starts again
+  // from its full height allowance and is fitted again without zooming (fitTaller: it is made shorter, its
+  // details scrolling, where it has no room; a card that shrinks stays where it is). Narrow: the sheet grows
+  // up to its maximum height and scrolls inside; the map moves only if the circle would end up under the
+  // sheet (placeAboveSheet, which zooms in if the pan limits leave no room). Focus stays on the button if it was there (a mouse click focuses it in Chrome, not
+  // in Safari; focus is never moved onto it here).
+  function toggleMore(e) {
+    L.DomEvent.stopPropagation(e);     // the card's own click: never the map's
+    const root = cardRoot();
+    if (!openId || !root) return;
+    const m = markers.get(openId), p = m.feature, btn = root.querySelector('[data-action="more"]');
+    const hadFocus = document.activeElement === btn;
+    expanded = !expanded;
+    root.querySelector(".more").hidden = !expanded;
+    btn.textContent = expanded ? K.collapse : K.expand;
+    btn.setAttribute("aria-expanded", String(expanded));
+    const line = root.querySelector(".score-line");
+    if (line) line.innerHTML = scoreLine(p);
+    if (narrow) {
+      const a = freeArea(), pt = map.latLngToContainerPoint(m.getLatLng());
+      const r = m.getElement().firstChild.offsetHeight / 2;
+      if (pt.y + r > a.height - a.bottom || pt.y - r < a.top) placeAboveSheet(m);
+    } else if (cardPopup) {
+      cardPopup.options.maxHeight = cardMaxHeight;
+      cardPopup.update();              // re-measures; the content element is kept (taken out and put back)
+      if (!fitTaller(m, cardPopup)) fitCard(m, cardPopup);
+    }
+    if (hadFocus && document.activeElement !== btn) btn.focus({preventScroll: true});
+    updateScrollHint();
+  }
+
+  // Narrow screens: the parts of the map not covered by the title bar, controls and sheet (container pixels).
+  function freeArea() {
+    const box = map.getContainer().getBoundingClientRect();
+    const r = el => el.getBoundingClientRect();
+    const panelBox = r(panel);
+    let top = 10, left = 10, bottom = 10, right = 10;
+    if (narrow || panel.classList.contains("collapsed")) top = Math.max(top, panelBox.bottom - box.top + 10);
+    else left = panelBox.right - box.left + 10;
+    const corner = map.getContainer().querySelector(".leaflet-top.leaflet-right");
+    for (const el of corner.children) top = Math.max(top, r(el).bottom - box.top + 10);
+    if (narrow && sheet.classList.contains("open")) bottom = box.bottom - r(sheet).top + 10;
+    return {top, left, bottom, right, width: box.width, height: box.height};
+  }
+
+  // Open (or redraw) the card of chokepoint id. A new chokepoint opens compact; the same one keeps More details
+  // as it was (a scenario switch, the panel toggle, a change of layout with how.keep). how.opener records what
+  // opened it; how.keyboard (opened with Enter) moves focus to the card's first button.
+  function showDetails(id, how = {}) {
+    const m = markers.get(id), p = m.feature;
+    const focused = cardFocus();
+    if (id !== openId && !how.keep) expanded = false;
+    if (how.opener) opener = how.opener;
+    if (narrow) {
+      map.closePopup();
+      cardPopup = null;
+      [sheetHead.innerHTML, sheetBody.innerHTML] = details(p);
+      sheet.classList.add("open");
+      sheetBody.scrollTop = 0;
+      wireCard();
+      placeAboveSheet(m);
+    } else {
+      sheet.classList.remove("open");
+      sheetHead.innerHTML = sheetBody.innerHTML = "";
+      const anchorY = m.options.icon.options.popupAnchor[1];   // the circle's top edge
+      cardMaxHeight = map.getSize().y - 2 * GAP - 70 + 2 * anchorY;
+      // The content is an element, not HTML text, so the pop-up's update() (when More details changes its
+      // size) puts the same element back instead of rebuilding the card.
+      const content = L.DomUtil.create("div", "pp");
+      content.innerHTML = details(p).join("");
+      cardPopup = L.popup({maxWidth: 320, maxHeight: cardMaxHeight, offset: [0, 7 + anchorY], autoPan: false})
+        .setLatLng(m.getLatLng()).setContent(content).openOn(map);
+      wireCard();
+      // Expanded only when the same card redraws (scenario switch, panel, layout): fitted as after More details,
+      // with the usual fitting (zooming in if needed) only where that finds no spot.
+      if (!(expanded && fitTaller(m, cardPopup))) fitCard(m, cardPopup);
+    }
+    openId = id;                     // after openOn, whose closing of the old pop-up clears it
+    focusCard(focused || (how.keyboard ? "more" : null));
+    updateScrollHint();
+  }
+
+  // ---------- Wide screens: bring the circle and its whole card into the free area ----------
+  // Free area = the map less the panel (or the collapsed title box) and every map control (the
+  // top-right controls and the legend), each kept GAP px clear. The card (pop-up and circle) is moved
+  // by the smallest shift the pan limits allow; if none fits, zoom in one step round the circle and try again.
+  const GAP = 10;
+  const rel = (r, c) => ({left: r.left - c.left, top: r.top - c.top, right: r.right - c.left, bottom: r.bottom - c.top});
+  function obstacles() {
+    const c = map.getContainer().getBoundingClientRect(), list = [rel(panel.getBoundingClientRect(), c)];
+    for (const corner of map.getContainer().querySelectorAll(".leaflet-control-container > div"))
+      for (const el of corner.children) {
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) list.push(rel(r, c));
+      }
+    return list;
+  }
+  function cardBox(m, popup) {
+    const c = map.getContainer().getBoundingClientRect();
+    const a = popup.getElement().getBoundingClientRect(), b = m.getElement().firstChild.getBoundingClientRect();
+    return rel({left: Math.min(a.left, b.left), top: Math.min(a.top, b.top),
+                right: Math.max(a.right, b.right), bottom: Math.max(a.bottom, b.bottom)}, c);
+  }
+  function panRoom() {                 // on-screen shifts the pan limits allow: {x: [min, max], y: [min, max]}
+    const z = map.getZoom(), v = map.getPixelBounds(), mb = map.options.maxBounds;
+    const nw = map.project(mb.getNorthWest(), z), se = map.project(mb.getSouthEast(), z);
+    return {x: [v.max.x - se.x, v.min.x - nw.x], y: [v.max.y - se.y, v.min.y - nw.y]};
+  }
+  function bestShift(box, obs, room) {
+    const W = map.getSize().x, H = map.getSize().y, w = box.right - box.left, h = box.bottom - box.top, e = 0.5;
+    // The best spot lines the box up with the map edge, an obstacle's edge or a pan limit (or leaves it).
+    const xs = [box.left, GAP, W - GAP - w, box.left + room.x[0], box.left + room.x[1]];
+    const ys = [box.top, GAP, H - GAP - h, box.top + room.y[0], box.top + room.y[1]];
+    for (const o of obs) { xs.push(o.right + GAP, o.left - GAP - w); ys.push(o.bottom + GAP, o.top - GAP - h); }
+    let best = null;
+    for (const x of xs) for (const y of ys) {
+      if (x < GAP - e || y < GAP - e || x + w > W - GAP + e || y + h > H - GAP + e) continue;
+      if (obs.some(o => x < o.right + GAP - e && o.left - GAP + e < x + w && y < o.bottom + GAP - e && o.top - GAP + e < y + h)) continue;
+      const sx = x - box.left, sy = y - box.top;
+      if (sx < room.x[0] - e || sx > room.x[1] + e || sy < room.y[0] - e || sy > room.y[1] + e) continue;
+      const d = Math.hypot(sx, sy);
+      if (!best || d < best.d) best = {d, sx: Math.min(Math.max(sx, room.x[0]), room.x[1]),
+                                          sy: Math.min(Math.max(sy, room.y[0]), room.y[1])};
+    }
+    return best;
+  }
+  function fitCard(m, popup) {
+    const H = map.getSize().y;
+    let box = cardBox(m, popup);
+    const over = box.bottom - box.top - (H - 2 * GAP);
+    if (over > 0) {                    // too tall for the window: a shorter card, its content scrolls
+      popup.options.maxHeight = Math.max(100, popup.options.maxHeight - Math.ceil(over));
+      popup.update();
+    }
+    const center = map.getCenter(), zoom = map.getZoom();
+    for (let i = 0; i < 2 * C.max_zoom + 2; i++) {
+      box = cardBox(m, popup);
+      const s = bestShift(box, obstacles(), panRoom());
+      if (s) {
+        if (Math.abs(s.sx) > 0.5 || Math.abs(s.sy) > 0.5) map.panBy([-s.sx, -s.sy], {animate: false});
+        return true;
+      }
+      const z = map.getZoom();
+      if (z >= map.getMaxZoom()) break;
+      map.setZoomAround(m.getLatLng(), z + map.options.zoomSnap, {animate: false});
+      if (map.getZoom() <= z) break;
+    }
+    map.setView(center, zoom, {animate: false});   // no spot at any zoom (a very small window): view as it was
+    return false;
+  }
+
+  // More details / Less on wide screens: the card's width stays the same, only its height changes, and
+  // the map is not zoomed for it. Move it by the smallest allowed shift; where the taller card has no spot
+  // (a phone held sideways: the panel and controls leave little height), make the card shorter, its details
+  // scrolling inside, but never shorter than its compact part (heading, bars and button) plus room for the scroll
+  // hint, so the button stays in view. Returns false if even that has no spot (the caller then fits it the usual way).
+  const FIT_STEP_PX = 20;
+  const HINT_ROOM_PX = 26;             // room under the buttons for the scroll hint, so it never covers them
+  function fitTaller(m, popup) {
+    const content = popup.getElement().querySelector(".leaflet-popup-content");
+    content.scrollTop = 0;
+    const actions = content.querySelector(".actions");
+    const floor = Math.max(100, Math.ceil(actions.getBoundingClientRect().bottom - content.getBoundingClientRect().top) + 4 + HINT_ROOM_PX);
+    for (;;) {
+      const s = bestShift(cardBox(m, popup), obstacles(), panRoom());
+      if (s) {
+        if (Math.abs(s.sx) > 0.5 || Math.abs(s.sy) > 0.5) map.panBy([-s.sx, -s.sy], {animate: false});
+        return true;
+      }
+      const shown = content.offsetHeight;   // its height now
+      if (shown <= floor) return false;
+      popup.options.maxHeight = Math.max(floor, Math.min(popup.options.maxHeight, shown) - FIT_STEP_PX);
+      popup.update();
+    }
+  }
+
+  // Closing with the sheet's button or Escape puts focus back where the card was opened from. Escape is
+  // caught first (capture), before Leaflet's own Escape handling closes the pop-up.
+  function closeAndReturn() {
+    const was = openId, back = opener;
+    closeDetails();
+    if (was) returnFocus(back);
+  }
+  $("sheet-close").addEventListener("click", closeAndReturn);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeAndReturn(); }, true);
+  map.on("click", e => { if (!(e.originalEvent && e.originalEvent._routeClick)) closeDetails(); });
+  map.on("popupclose", e => {
+    if (narrow || e.popup !== cardPopup) return;   // a route pop-up closing leaves the card alone
+    openId = null;
+    cardPopup = null;
+  });
+  L.DomEvent.disableClickPropagation(sheet);
+  L.DomEvent.disableScrollPropagation(sheet);
+
+  // ---------- Country labels (step 4d) ----------
+  // Natural Earth names in a pane of their own that taps go through. A name shows from zoom
+  // max(min_zoom, min_label + zoom_offset) (wide or narrow screens), only where it fits wholly inside the
+  // map and overlaps no chokepoint circle, no name placed before it and nothing drawn over the map (panel or
+  // title bar, controls and legend, pop-ups, the bottom sheet), each with a gap round it. The file lists
+  // names in the order to place them (larger countries first). Placed again after every move or zoom,
+  // scenario switch and width change, and whenever one of those covering things opens, closes or resizes.
+  const labels = (function () {
+    const LC = C.labels;
+    if (!LC) return {place() {}};
+    root.setProperty("--label", LC.colour);
+    const pane = map.createPane("labels");
+    pane.style.zIndex = LC.above_routes ? 380 : 300;   // routes 350, flow dashes 400
+    const ctx = document.createElement("canvas").getContext("2d");
+    const items = [];
+    function place() {
+      if (!items.length) return;
+      const px = narrow ? LC.font_px.narrow : LC.font_px.wide, off = narrow ? LC.zoom_offset.narrow : LC.zoom_offset.wide;
+      const z = map.getZoom(), size = map.getSize(), gap = LC.circle_gap_px, h = px * 1.2;
+      if (z < LC.min_zoom) {             // below the lowest zoom with names: hide all, measure nothing
+        for (const it of items) it.el.style.display = "none";
+        return;
+      }
+      pane.style.fontSize = px + "px";
+      ctx.font = `${px}px ${getComputedStyle(document.body).fontFamily}`;
+      const taken = [];                  // boxes [left, top, right, bottom] in map pixels
+      for (const m of markers.values()) {
+        const dot = m.getElement() && m.getElement().firstElementChild;
+        if (!dot) continue;
+        const c = map.latLngToContainerPoint(m.getLatLng()), r = dot.offsetWidth / 2 + gap;
+        taken.push([c.x - r, c.y - r, c.x + r, c.y + r]);
+      }
+      for (const b of covers()) taken.push([b.left - gap, b.top - gap, b.right + gap, b.bottom + gap]);
+      const overlaps = b => taken.some(t => b[0] < t[2] && t[0] < b[2] && b[1] < t[3] && t[1] < b[3]);
+      for (const it of items) {
+        let show = z >= Math.max(LC.min_zoom, it.min + off);
+        if (show) {
+          const c = map.latLngToContainerPoint(it.m.getLatLng());
+          const w = (it.w[px] = it.w[px] || ctx.measureText(it.name).width * 1.04 + 2);   // letter-spacing
+          const box = [c.x - w / 2, c.y - h / 2, c.x + w / 2, c.y + h / 2];
+          show = box[0] >= 0 && box[2] <= size.x && box[1] >= 0 && box[3] <= size.y && !overlaps(box);   // wholly inside
+          if (show) taken.push(box);
+        }
+        it.el.style.display = show ? "" : "none";
+      }
+    }
+    fetch(C.data.labels).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(gj => {
+      for (const f of gj.features) {
+        const [lon, lat] = f.geometry.coordinates, name = f.properties.name;
+        const m = L.marker([lat, lon], {pane: "labels", interactive: false, keyboard: false,
+                                        icon: L.divIcon({className: "cl", iconSize: [0, 0], html: `<span>${esc(name)}</span>`})}).addTo(map);
+        items.push({m, el: m.getElement(), name, min: f.properties.min_label, w: {}});
+      }
+      place();
+    }).catch(() => {});                  // the map works without its labels
+    // What is drawn over the map, as boxes in map pixels: the panel (open, collapsed or the phone title bar),
+    // every Leaflet control (zoom, full screen, scenario switch, legend, attribution), every open pop-up (the
+    // card and route pop-ups; one fading out after closing has opacity 0 and no longer counts) and the open
+    // bottom sheet. Hidden things have no size and are skipped.
+    const mapEl = map.getContainer();
+    function covers() {
+      const els = [$("panel"), ...mapEl.querySelectorAll(".leaflet-control")];
+      for (const el of mapEl.querySelectorAll(".leaflet-popup")) if (el.style.opacity !== "0") els.push(el);
+      const sh = $("sheet");
+      if (sh.classList.contains("open")) els.push(sh);
+      const o = mapEl.getBoundingClientRect(), out = [];
+      for (const el of els) {
+        const b = el.getBoundingClientRect();
+        if (b.width && b.height) out.push({left: b.left - o.left, top: b.top - o.top, right: b.right - o.left, bottom: b.bottom - o.top});
+      }
+      return out;
+    }
+    // Place again on the next frame, once, however many changes come together.
+    let pending = false;
+    function schedule() {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(() => { pending = false; place(); });
+    }
+    map.on("moveend resize popupopen popupclose", schedule);
+    if (window.ResizeObserver) {         // the panel, sheet, control corners and open pop-ups change size
+      const ro = new ResizeObserver(schedule);
+      for (const el of [$("panel"), $("sheet"), ...mapEl.querySelectorAll(".leaflet-control-container > div")]) ro.observe(el);
+      map.on("popupopen", e => { const el = e.popup.getElement(); if (el) ro.observe(el); });
+      map.on("popupclose", e => { const el = e.popup.getElement(); if (el) ro.unobserve(el); });
+    }
+    return {place: schedule};
+  })();
+
+  // Circles, legend, ranking and notes for the scenario (and closed chokepoint); refresh false leaves the open
+  // card to the caller (Close and Reopen change it in place).
+  function draw(refresh = true) {
+    layer.clearLayers();
+    markers.clear();
+    for (const f of features) {
+      const p = f.properties, [lon, lat] = f.geometry.coordinates;
+      const m = L.marker([lat, lon], {icon: icon(p), title: p.name, alt: p.name, riseOnHover: true,
+                                      zIndexOffset: 100000 * (features.length + 1 - p[scenario.rank])})
+        .on("click", () => showDetails(p.chokepoint_id, {opener: {kind: "marker", id: p.chokepoint_id}}))
+        // Enter on a focused circle: Leaflet 1.9 sends it as "keypress", not as a click (its own Enter
+        // handling opens only pop-ups bound with bindPopup), so the keyboard needs its own handler.
+        .on("keypress", e => {
+          if (e.originalEvent && (e.originalEvent.key === "Enter" || e.originalEvent.keyCode === 13))
+            showDetails(p.chokepoint_id, {opener: {kind: "marker", id: p.chokepoint_id}, keyboard: true});
+        });
+      m.feature = p;
+      m.addTo(layer);
+      markers.set(p.chokepoint_id, m);
+    }
+    setCloseStatus();                   // before the legend, which is placed clear of the scenario box
+    drawLegend();
+    drawRanks();
+    const note = $("noroute");          // port pairs with no sea route in this scenario or closure (filled by build_web)
+    const text = closedId ? CL.closures[closedId].no_route_note : scenario.no_route_note;
+    note.hidden = !text;
+    note.textContent = text || "";
+    if (openId && refresh) showDetails(openId);  // the scenario changed: refresh the open details
+    labels.place();                    // circle sizes may have changed
+  }
+
+  function drawRanks() {
+    const sc = scenario;
+    const rows = features.map(f => f.properties).sort((a, b) => a[sc.rank] - b[sc.rank]);
+    $("ranks-title").textContent = "Ranking · " +
+      (closedId ? fill(CL.close_ranks_heading, {scenario: sc.label, name: shortName(closedId)}) : sc.label);
+    $("ranks").innerHTML = rows.map(p => {
+      const closed = (sc.closed && p[sc.closed]) || p.chokepoint_id === closedId;
+      return `<li><button type="button" data-id="${esc(p.chokepoint_id)}"><span class="r">${p[sc.rank]}</span>` +
+             `<span class="n">${esc(p.short_name)}</span>` +
+             (closed ? `<span class="closed">${esc(C.closed_label)}</span>` : `<span class="s">${p[sc.score].toFixed(3)}</span>`) +
+             `</button></li>`;
+    }).join("");
+  }
+
+  $("ranks").addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const m = markers.get(b.dataset.id);
+    const z = Math.max(map.getZoom(), C.list_zoom);
+    if (narrow) {
+      setPanel(false);
+      map.setView(m.getLatLng(), z, {animate: false});
+    } else {                           // wide: zoom round the circle if it is on screen; showDetails moves it clear
+      const pt = map.latLngToContainerPoint(m.getLatLng()), size = map.getSize();
+      if (pt.x >= 0 && pt.y >= 0 && pt.x <= size.x && pt.y <= size.y) map.setZoomAround(m.getLatLng(), z, {animate: false});
+      else map.setView(m.getLatLng(), z, {animate: false});
+    }
+    showDetails(b.dataset.id, {opener: {kind: "list", id: b.dataset.id}, keyboard: e.detail === 0});   // detail 0: Enter or Space
+  });
+
+  // ---------- Follow width changes while the page is open ----------
+  function applyLayout() {
+    const now = narrowQuery.matches;
+    if (now === narrow) return;
+    narrow = now;
+    map.invalidateSize({pan: false});  // this event can come before Leaflet sees the new size
+    document.body.classList.toggle("narrow", narrow);
+    scenarioBox.setPosition(narrow ? "bottomleft" : "topright");
+    applyMinZoom();
+    setEastWest();
+    if (narrow) zoom.remove(); else zoom.addTo(map);   // zoom after the scenario switch, as at load
+    if (fsEnabled) { fullscreen.remove(); fullscreen.addTo(map); }   // full screen under the zoom
+    setPanel(!narrow);
+    legendOpen = legendDefault();
+    wasShort = legendShort();
+    placeLegend();
+    labels.place();                    // phone or desktop font size and zoom offset
+    const id = openId;
+    closeDetails();
+    if (id) showDetails(id, {keep: true});   // the same card, More details as it was
+  }
+  if (narrowQuery.addEventListener) narrowQuery.addEventListener("change", applyLayout);
+  else narrowQuery.addListener(applyLayout);        // older Safari
+
+  showRoutes().catch(routeError);      // the first scenario's routes; the others on first switch
+  fetch(C.data.chokepoints)
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(gj => { features = gj.features; draw(); })
+    .catch(err => { $("ranks").innerHTML = `<li class="note">Could not load the chokepoint data (${esc(err.message)}).</li>`; });
+})();
+</script>
+</body>
+</html>
