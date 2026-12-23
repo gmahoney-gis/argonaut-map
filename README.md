@@ -6,4 +6,4 @@ Live map: https://argonautmap.org/
 
 Copyright © 2026 Garrett Mahoney. All rights reserved.
 
-Built from a private repository; method and data: https://github.com/gmahoney-gis/ree-chokepoints
+Built from a private repository; method and data: https://argonautmap.org/method.html

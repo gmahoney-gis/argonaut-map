@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<!-- Template for method.html (scripts/build_web.py, step 7). build_web fills each placeholder (a name in double braces) from the
+     database, config/settings.yaml and its sources list; edit this file, not method.html, which every run overwrites. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Method and data · Argonaut</title>
+<meta name="description" content="How Argonaut scores rare earth trade vulnerability at 27 maritime chokepoints: data, method, limitations, sources and how to cite the map.">
+<link rel="icon" type="image/svg+xml" href="logo.svg?v=2b5c3ba95c">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=f8e4f2d318">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=ac66636fb1">
+<style>
+  :root { --bg: #0b1d2e; --surface: #16304a; --text: #f2f2f2; --title: #ffffff; --note: #9fb3c2;
+          --link: #4fb3d9; --rule: #5b7385; --focus: #ffb000; }
+  html { background: var(--bg); }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 17px/1.6 "DejaVu Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .page { max-width: 57ch; margin: 0 auto; padding: 16px 20px 48px; }   /* 57ch (width of "0") is about 70 characters of running text */
+  a { color: var(--link); text-underline-offset: 2px; }
+  a:hover { color: var(--title); }
+  a:focus-visible, .table-wrap:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+  .top { display: flex; align-items: center; gap: 10px; padding: 8px 0 12px; border-bottom: 1px solid var(--rule); }
+  .top .logo { width: 28px; height: 28px; flex: none; }
+  .top .name { flex: 1; font-weight: bold; color: var(--title); }
+  h1 { margin: 28px 0 8px; font-size: 32px; line-height: 1.2; color: var(--title); }
+  h2 { margin: 40px 0 10px; font-size: 23px; line-height: 1.3; color: var(--title); scroll-margin-top: 12px; }
+  h3 { margin: 24px 0 8px; font-size: 19px; color: var(--title); }
+  .meta { color: var(--note); margin: 0 0 16px; }
+  nav.contents { margin: 20px 0 8px; padding: 12px 18px; border: 1px solid var(--rule); border-radius: 8px; }
+  nav.contents h2 { margin: 0 0 6px; font-size: 17px; text-transform: uppercase; letter-spacing: .04em; color: var(--note); }
+  nav.contents ol { margin: 0; padding-left: 24px; }
+  nav.contents li { margin: 2px 0; }
+  ul, ol { padding-left: 24px; }
+  li { margin: 4px 0; }
+  strong { color: var(--title); }
+  .table-wrap { overflow-x: auto; margin: 16px 0; border: 1px solid var(--rule); border-radius: 6px; }
+  table { border-collapse: collapse; width: 100%; font-size: 16px; line-height: 1.45; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--rule); }
+  th { color: var(--title); background: var(--surface); }
+  tr:last-child td { border-bottom: 0; }
+  blockquote.cite { margin: 16px 0; padding: 14px 18px; background: var(--surface); border-left: 3px solid var(--link);
+                    border-radius: 4px; color: var(--text); overflow-wrap: anywhere; }
+  .back { margin: 40px 0 0; padding-top: 12px; border-top: 1px solid var(--rule); }
+  .copyright { color: var(--note); margin-top: 16px; }
+  @media (max-width: 600px) { table { min-width: 560px; } }   /* phones: the table scrolls inside its frame */
+  @media (max-width: 480px) {
+    .page { padding: 12px 16px 40px; }
+    h1 { font-size: 27px; }
+    h2 { font-size: 21px; }
+  }
+  @media print {
+    html, body { background: #ffffff; color: #000000; }
+    body { font-size: 11pt; }
+    .page { max-width: none; padding: 0; }
+    h1, h2, h3, strong, th, .meta, .copyright, .top .name, nav.contents h2 { color: #000000; }
+    a, a:hover { color: #000000; }
+    a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9pt; overflow-wrap: anywhere; }
+    .top .back-link, .back, .top .logo { display: none; }
+    .table-wrap { overflow: visible; border-color: #000000; }
+    table { min-width: 0; font-size: 9.5pt; }
+    th { background: none; }
+    th, td, .top, nav.contents { border-color: #000000; }
+    td { overflow-wrap: anywhere; }
+    blockquote.cite { background: none; border-left-color: #000000; color: #000000; }
+    h2, h3 { break-after: avoid; }
+    tr, li, blockquote { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <img class="logo" src="logo.svg?v=2b5c3ba95c" alt="" aria-hidden="true" width="28" height="28"><span class="name">Argonaut</span>
+  <a class="back-link" href="./">Back to the map</a>
+</header>
+<main>
+<h1>Method and data</h1>
+<p class="meta">Results: 31 Oct 2026 · Trade: 2025 · Events: Oct 2024–Sep 2025</p>
+<p>Argonaut maps where trade in rare earth elements depends on narrow sea passages, and how exposed each passage is to conflict. This page explains how the numbers are made, what they can tell you, and what they cannot.</p>
+
+<nav class="contents" aria-labelledby="contents-title">
+  <h2 id="contents-title">Contents</h2>
+  <ol>
+    <li><a href="#what-the-map-shows">What the map shows</a></li>
+    <li><a href="#how-the-score-is-made">How the score is made</a></li>
+    <li><a href="#trade-and-routes">Trade and routes</a></li>
+    <li><a href="#conflict-data">Conflict data</a></li>
+    <li><a href="#blocking-a-chokepoint-and-the-red-sea-crisis">Blocking a chokepoint, and the Red Sea crisis</a></li>
+    <li><a href="#days-and-costs">Days and costs</a></li>
+    <li><a href="#limitations">Limitations</a></li>
+    <li><a href="#data-and-downloads">Data and downloads</a></li>
+    <li><a href="#sources-and-attribution">Sources and attribution</a></li>
+    <li><a href="#cite-this"><strong>Cite this</strong></a></li>
+  </ol>
+</nav>
+
+<h2 id="what-the-map-shows">What the map shows</h2>
+<p>Each circle is a maritime chokepoint: a strait, canal or other narrow passage that shipping funnels through. The map ranks 27 of them. The starting list is the 28 chokepoints that IMF PortWatch tracks. The Cape of Good Hope is left out, because it is open water, not a narrow passage.</p>
+<p>Colour and size show a composite vulnerability score, and the number in the circle is the rank (1 = most exposed).</p>
+<p>The lines are modelled sea routes. A wider line carries more rare earth trade by value, and moving dashes show which way it travels, from exporter to importer.</p>
+<p>The score compares chokepoints with one another. It is not a forecast, and it does not give the probability that a passage will close.</p>
+
+<h2 id="how-the-score-is-made">How the score is made</h2>
+<p>The score has three parts, shown as three bars on each chokepoint's card.</p>
+<ul>
+  <li><strong>Volume:</strong> how much 2025 seaborne rare earth trade passes through, in US dollars.</li>
+  <li><strong>Conflict within 250 km:</strong> how many violent events, and how much political tension, were recorded nearby.</li>
+  <li><strong>No alternative:</strong> how much longer routes get, or whether any sea route is left, if the chokepoint is blocked.</li>
+</ul>
+<p>Dollars, event counts and percentages cannot be added directly, so each part is first put on a common scale. Volume and the event counts are very uneven: a few chokepoints have far more than the rest. They are therefore put on a logarithmic scale, log(1&nbsp;+&nbsp;x), first. No alternative is already a percentage, so it skips this step. Each measure is then rescaled: the lowest chokepoint gets 0 and the highest gets 1.</p>
+<p>The three parts are then added together, one third each, to give one score between 0 and 1. A score of 1 would need a chokepoint to be highest on every measure; the highest actual score is 0.822 (Malacca). Equal weights are a choice, not a finding, which is why 36 other sets of weights were tested (see below).</p>
+<p>Conflict itself mixes two measures, violence and tension. Each is put on the logarithmic scale and rescaled from 0 to 1 on its own, and the two then count half each. Their average is not rescaled again, so a chokepoint reaches 0 or 1 on Conflict only if it is lowest, or highest, on both measures.</p>
+<p>"No alternative" is the average extra distance, as a percentage of the original route, with larger trade flows counting for more. Where trade has no sea route left, it is given a fixed penalty: the highest average found at any chokepoint whose trade can still be rerouted (68.8%, at Malacca).</p>
+<p>The map colours use five equal score classes: 0–0.2, 0.2–0.4, 0.4–0.6, 0.6–0.8 and 0.8–1.</p>
+<p><strong>How firm are the ranks?</strong> The ranking was repeated with 18 other method choices, one at a time, and with 36 different sets of weights. Each card gives the resulting rank range under "Rank range in sensitivity tests". Some ranks move a lot. Malacca is 1st in the main ranking, but the one-change tests place it anywhere from 1st to 9th, so read the range together with the rank.</p>
+
+<h2 id="trade-and-routes">Trade and routes</h2>
+<p>Trade values are UN Comtrade figures for 2025, for three customs codes: HS 2805.30 (rare earth metals, scandium and yttrium), 2846.10 (cerium compounds) and 2846.90 (compounds of the other rare earths, yttrium and scandium). Permanent magnets are not included in the main results. Each flow uses the importing country's record first; the exporting country's record fills the gaps. Trade recorded as "Other Asia, nes" is treated as Taiwan.</p>
+<p>Only trade judged to move by sea is mapped. Where the transport mode is reported, only trade by sea is kept. Where it is not, trade between countries sharing a land border counts as overland and all other trade as by sea.</p>
+<p>Comtrade reports trade between countries, not between ports. Here, each country's trade is spread over its main ports using port shares from IMF PortWatch. Those shares describe all goods over 2019–2025, not rare earths in particular. <strong>Port-level figures are therefore modelled estimates, not shipment records.</strong></p>
+<p>The main ports are the largest ones that together handle 80% of a country's trade, chosen separately for exports and imports. Oil terminals and ports used mostly by tankers are left out, because rare earths travel in containers or as general cargo. Landlocked countries are given a gateway port on the coast: the nearest large or medium harbour in another country listed in the World Port Index, measured in a straight line from the centre of the country. The trade then uses that port's PortWatch record. Two gateways were chosen by hand: Djibouti for Ethiopia and Buenos Aires for Paraguay.</p>
+<p>Each pair of ports is joined by the shortest path on a public network of sea lanes (searoute, built on Eurostat's MARNET). Arctic routes (the Northwest Passage and the Northern Sea Route) are closed in every scenario. These lines are not ship tracks. Real ships call at ports along the way, wait, and choose routes for reasons the model does not see.</p>
+<p>A route counts as passing a chokepoint when it enters a circle drawn around it. Four wide straits (Taiwan, Korea, Luzon and Yucatan) use a line drawn from shore to shore instead. Tick "Show chokepoint zones" on the map to see both.</p>
+
+<h2 id="conflict-data">Conflict data</h2>
+<p>Events come from three sources and cover 1 October 2024 to 30 September 2025.</p>
+<ul>
+  <li><strong>ACLED:</strong> violent events of three types: battles; explosions and remote violence; and violence against civilians. Events whose location is known only to a region are left out.</li>
+  <li><strong>IMO GISIS:</strong> piracy and armed robbery at sea. An incident counts only if crew were threatened, injured or held. One that matches an ACLED event nearby in place and time is counted once.</li>
+  <li><strong>GDELT:</strong> political tension reported in the news: demands, disapproval, rejection, threats, protests, displays of force, reduced relations and coercion. Only events placed at a city are kept; those placed only at the centre of a country or state are left out. Repeated reports of one event are merged, and an event must be reported by at least two separate news outlets.</li>
+</ul>
+<p>ACLED and GISIS make up the violence measure; GDELT makes up the tension measure. Only counts are published, never the location or details of an event.</p>
+<p><strong>A caution about GDELT.</strong> It places many events at a few cities, wherever the action really happened. Gaza alone accounts for 89% of the tension events counted near Suez. Near Kerch, 70% sit on a single point that probably stands for Crimea as a whole. This is reported here, not corrected, and one of the sensitivity tests removes the largest single place at every chokepoint.</p>
+
+<h2 id="blocking-a-chokepoint-and-the-red-sea-crisis">Blocking a chokepoint, and the Red Sea crisis</h2>
+<p><strong>Block.</strong> "Blocked" on this map stands for a modelled closure: ships cannot get through, and every affected route is redrawn. Press Block on a card and the map redraws the routes as if that passage were blocked and every other passage stayed open. The card then shows the extra days at sea, the extra cost per voyage and the value of trade rerouted. How the days and costs are worked out is explained under <a href="#days-and-costs">Days and costs</a>.</p>
+<p>One chokepoint can be blocked at a time. <strong>Scores and ranks are not recomputed.</strong> Some trade is not drawn at all:</p>
+<ul>
+  <li>trade with no sea route left;</li>
+  <li>trade to or from a port inside the blocked zone.</li>
+</ul>
+<p>The card gives the value of both. Bering has no Block button, because no 2025 rare earth trade in the model passes through it.</p>
+<p><strong>Red Sea crisis.</strong> This scenario blocks Suez and Bab el-Mandeb together and sends the affected trade around the Cape of Good Hope. Here the ranking does change: Volume is worked out again, while Conflict and No alternative keep their Baseline values. Suez falls from 2nd to 13th and Bab el-Mandeb from 7th to 22nd. About US$134,000 of trade, to or from five Red Sea ports, has no sea route in this scenario and is not drawn.</p>
+<p>The two Suez results differ for a reason. Going around the Cape adds about 9 days; blocking Suez alone adds 7.1 days on average, because some detours then use Panama.</p>
+
+<h2 id="days-and-costs">Days and costs</h2>
+<p>When a chokepoint is blocked, the card turns the added distance into extra days at sea and extra cost per voyage. The figures describe one large container ship (12,600 TEU). A TEU is one standard 20-foot shipping container, so this ship can carry up to about 12,600 of them. It is a size that fits both the Suez Canal and the newer, larger locks of the Panama Canal.</p>
+<ul>
+  <li><strong>Speed:</strong> 16 knots. Extra days are the extra distance divided by the distance sailed in a day.</li>
+  <li><strong>Fuel:</strong> 175 tonnes a day at that speed, at US$535.50 a tonne, the 2025 average price of very-low-sulphur ship fuel at major ports.</li>
+  <li><strong>Ship hire:</strong> US$66,308 a day: the average of four 2025 readings (June, July, October and December) of the one-year hire rate for a 6,500 TEU ship, the largest size in the published index. A ship of 12,600 TEU costs more to hire, so this hire figure is a low estimate; the other figures are for the larger ship.</li>
+  <li><strong>Canal tolls:</strong> US$635,000 a transit for Suez and US$1,286,000 for Panama. A toll is added when a detour starts to use a canal and taken off when it stops using one. The Suez toll includes a temporary surcharge for container ships; the Panama figure includes the reservation and tug fees. The Suez toll is the 2026 rate, applied to 2025 trade.</li>
+  <li><strong>Holding cost:</strong> cargo at sea for longer ties up money for longer. The card's holding cost applies a yearly interest rate of 4.02% (the 2025 average US federal funds rate) to the value of the rerouted trade, for the extra days only: value × 4.02% × extra days ÷ 365.</li>
+</ul>
+<p>The extra cost per voyage is the extra days times the daily cost of hire and fuel, plus or minus the change in tolls. Each card value is an average over the rerouted trade, with larger trade flows counting for more. The range beside it comes from setting one figure at a time to a low and a high value (speed and fuel use together).</p>
+
+<h2 id="limitations">Limitations</h2>
+<ol>
+  <li><strong>Modelled ports.</strong> Splitting national trade by all-goods port shares may misplace rare earth cargo. Assigning trade to ports in a simpler way changed the ranking more than any other single change.</li>
+  <li><strong>Gateway ports.</strong> Gateway ports for landlocked countries were mostly assigned automatically and not reviewed one by one.</li>
+  <li><strong>Shortest paths only.</strong> Routing ignores tolls, transhipment, weather, insurance and security advice.</li>
+  <li><strong>Different periods.</strong> Trade covers calendar 2025; events cover the twelve months to September 2025.</li>
+  <li><strong>Uneven event data.</strong> Counts depend on media coverage and on how each source places events. Nearby chokepoints can share the same events.</li>
+  <li><strong>Relative scores.</strong> A score depends on the other chokepoints in the comparison, so it has no meaning by itself.</li>
+  <li><strong>Low trade can still rank high.</strong> Kerch is 8th with only US$255 of trade, because conflict and the lack of alternatives lift it.</li>
+  <li><strong>Choice of chokepoints.</strong> The other 27 were kept after a first-pass screening, not a documented review of each one.</li>
+  <li><strong>Boundaries matter.</strong> Results depend on where circles and lines are drawn, including the lines at the four wide straits.</li>
+  <li><strong>Closures are simplified.</strong> There is no congestion, no change in demand or prices, and no switch to land or air. Small-ship passages count as alternatives to the Korea Strait.</li>
+  <li><strong>Typical costs.</strong> Days and costs describe one typical container ship, not any real voyage.</li>
+  <li><strong>Value, not importance.</strong> Dollars do not show which rare earths are hardest to replace, and magnets are outside the main results.</li>
+</ol>
+
+<h2 id="data-and-downloads">Data and downloads</h2>
+<p>Downloadable tables of the derived results are in preparation.</p>
+<p>The code, settings and decision record are in the <a href="https://github.com/gmahoney-gis/ree-chokepoints" target="_blank" rel="noopener">capstone repository</a>. Its docs/methodology.md is the original proposal; where they differ, the decision record (CLAUDE.md) and the settings apply.</p>
+
+<h2 id="sources-and-attribution">Sources and attribution</h2>
+<div class="table-wrap" role="region" aria-label="Sources (scrolls sideways on small screens)" tabindex="0">
+<table>
+  <thead><tr><th scope="col">Source</th><th scope="col">Used for</th><th scope="col">Date</th></tr></thead>
+  <tbody>
+    <tr><td><a href="https://comtradeplus.un.org/" target="_blank" rel="noopener">UN Comtrade</a></td><td>2025 rare earth trade values (HS 2805.30, 2846.10, 2846.90)</td><td>Downloaded 18 Oct 2026</td></tr>
+    <tr><td><a href="https://portwatch.imf.org" target="_blank" rel="noopener">IMF PortWatch</a></td><td>Chokepoint locations; port locations and trade shares; chokepoint transits (Red Sea text)</td><td>Downloaded 18 Oct 2026 (chokepoint locations), 25 Oct 2026 (port data)</td></tr>
+    <tr><td><a href="https://acleddata.com/" target="_blank" rel="noopener">ACLED</a></td><td>Violent events near chokepoints (counts only)</td><td>Downloaded 4 Oct 2026</td></tr>
+    <tr><td><a href="https://www.gdeltproject.org/" target="_blank" rel="noopener">GDELT</a></td><td>Political tension events near chokepoints (counts only)</td><td>Downloaded 28 Oct 2026</td></tr>
+    <tr><td><a href="https://gisis.imo.org/Public/PAR/Search.aspx" target="_blank" rel="noopener">IMO GISIS</a> (free account needed)</td><td>Piracy and armed robbery incidents at sea (counts only)</td><td>Downloaded 25 Oct 2026</td></tr>
+    <tr><td><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a></td><td>Base map land, borders and country names</td><td>Downloaded 18 Oct 2026</td></tr>
+    <tr><td><a href="https://github.com/genthalili/searoute-py" target="_blank" rel="noopener">searoute / Eurostat MARNET</a></td><td>Sea routes</td><td>searoute 1.6.0 (network packaged in it)</td></tr>
+    <tr><td><a href="https://msi.nga.mil/Publications/WPI" target="_blank" rel="noopener">NGA World Port Index (Pub. 150)</a></td><td>Gateway ports for landlocked countries; ports for Bermuda, which PortWatch lacks</td><td>Downloaded 3 Oct 2026</td></tr>
+    <tr><td><a href="https://www.itf-oecd.org/transport-system-resilience" target="_blank" rel="noopener">ITF (2024), &quot;The Red Sea Crisis: Impacts on global shipping and the case for international co-operation&quot;, Background Paper</a></td><td>Comparison figure for the Suez-to-Cape detour</td><td>Accessed 24 Oct 2026</td></tr>
+    <tr><td><a href="https://pancanal.com/en/panama-canal-commemorates-seventh-anniversary-of-the-neopanamax-locks-2/" target="_blank" rel="noopener">Panama Canal Authority: Neopanamax locks</a></td><td>Ship size (12,600 TEU)</td><td>Accessed 24 Oct 2026</td></tr>
+    <tr><td><a href="https://transportgeography.org/contents/chapter4/transportation-and-energy/fuel-consumption-containerships/" target="_blank" rel="noopener">Rodrigue, The Geography of Transport Systems</a></td><td>Ship speed and fuel use</td><td>Accessed 24 Oct 2026</td></tr>
+    <tr><td><a href="https://shipandbunker.com/news/world/223373-analysis-average-vlsfo-bunker-prices-at-key-ports-fall-20-in-2025" target="_blank" rel="noopener">Ship &amp; Bunker</a></td><td>Fuel price, 2025 average</td><td>Accessed 24 Oct 2026</td></tr>
+    <tr><td>VHBS New ConTex, via Hellenic Shipping News (<a href="https://www.hellenicshippingnews.com/wp-content/uploads/2025/06/New-Contex-Commentary-2025-week-24.pdf" target="_blank" rel="noopener">week 24</a>, <a href="https://www.hellenicshippingnews.com/wp-content/uploads/2025/08/New_Contex_Commentary_2025_week_31.pdf" target="_blank" rel="noopener">week 31</a>, <a href="https://www.hellenicshippingnews.com/wp-content/uploads/2025/10/New-Contex-Commentary-2025-week-44.pdf" target="_blank" rel="noopener">week 44</a>, <a href="https://www.hellenicshippingnews.com/wp-content/uploads/2025/12/New-Contex-Commentary-2025-week-51.pdf" target="_blank" rel="noopener">week 51</a>)</td><td>Ship hire rate, 2025</td><td>Accessed 24 Oct 2026</td></tr>
+    <tr><td>Suez Canal Authority, Circular 02/2026, and the SCA toll calculator (official site may block visitors)</td><td>Suez toll</td><td>Accessed 24 Oct 2026</td></tr>
+    <tr><td><a href="https://hksoa.org/?p=9513" target="_blank" rel="noopener">Hong Kong Shipowners Association</a></td><td>Confirms the 12% surcharge on container ships</td><td>Accessed 23 Dec 2026</td></tr>
+    <tr><td><a href="https://pancanal.com/en/maritime-services/maritime-tariff/" target="_blank" rel="noopener">Panama Canal Authority: Maritime Tariff</a></td><td>Panama toll and fees</td><td>Accessed 24 Oct 2026</td></tr>
+    <tr><td><a href="https://fred.stlouisfed.org/series/fedfunds" target="_blank" rel="noopener">FRED, Federal Funds Effective Rate</a></td><td>Interest rate for the holding cost</td><td>Accessed 24 Oct 2026</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>Credits</h3>
+<ul>
+  <li>ACLED (Armed Conflict Location &amp; Event Data), <a href="https://acleddata.com/" target="_blank" rel="noopener">acleddata.com</a>, accessed 4 Oct 2026; the three event types above, 1 Oct 2024–30 Sep 2025; counted per chokepoint by this project.</li>
+  <li>Source: International Monetary Fund, PortWatch, <a href="https://portwatch.imf.org" target="_blank" rel="noopener">https://portwatch.imf.org</a>; transformed by this project.</li>
+  <li>The GDELT Project, <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener">https://www.gdeltproject.org/</a>.</li>
+  <li><a href="https://comtradeplus.un.org/" target="_blank" rel="noopener">UN Comtrade</a></li>
+  <li><a href="https://gisis.imo.org/Public/PAR/Search.aspx" target="_blank" rel="noopener">IMO GISIS</a> (free account needed)</li>
+  <li><a href="https://github.com/genthalili/searoute-py" target="_blank" rel="noopener">MARNET (Eurostat), via searoute</a></li>
+  <li><a href="https://msi.nga.mil/Publications/WPI" target="_blank" rel="noopener">NGA World Port Index (Pub. 150)</a></li>
+</ul>
+<p>Made with Natural Earth. Names and borders are Natural Earth's and are unedited. The map is drawn with <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a>.</p>
+
+<h2 id="cite-this">Cite this</h2>
+<blockquote class="cite">Mahoney, G. (2026). <em>Argonaut: Rare earth trade vulnerability at maritime chokepoints</em> (edition of 31 October 2026) [Interactive map]. https://argonautmap.org/. Accessed [date].</blockquote>
+<p>Please include the edition date, because results may change between editions. If you use the underlying trade, port or event data, cite those providers as well.</p>
+<p class="copyright">Copyright © 2026 Garrett Mahoney. All rights reserved.</p>
+</main>
+<p class="back"><a href="./">Back to the map</a></p>
+</div>
+</body>
+</html>

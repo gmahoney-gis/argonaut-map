@@ -218,6 +218,11 @@
   .pp .mini .track { background: #2c4e6c; }
   .pp .more, #sheet-head { border-color: #2c4e6c; }
   .pp .actions button:hover, .pp .actions button:focus-visible { background: #34587a; }
+  /* Step 7: the short method line under the results date (links at least 24 px tall). */
+  .method-top { margin: 2px 0 0; font-size: 13px; color: var(--note); }
+  .method-top a { display: inline-block; min-height: 24px; line-height: 24px; padding: 0 2px; }
+  .method-top .sep { display: inline-block; margin: 0 6px; }
+  .method-top a:focus-visible { outline: 2px solid #ffb000; outline-offset: 1px; }
 </style>
 </head>
 <body>
@@ -231,6 +236,7 @@
     <p class="subtitle" id="subtitle"></p>
     <p class="meta" id="author"></p>
     <p class="meta" id="asof"></p>
+    <p class="method-top"><a href="method.html" aria-label="Method, data and limitations">Method</a><span class="sep" aria-hidden="true">·</span><a href="method.html#cite-this">Cite this</a></p>
     <h2>How to read</h2>
     <ul class="read" id="read"></ul>
     <label class="chk" style="margin-top:10px"><input type="checkbox" id="zones-box"><span id="zones-label"></span></label>
@@ -246,7 +252,7 @@
     <p class="note" id="caveat"></p>
     <p class="note" id="datanote"></p>
     <p class="note" id="credits"></p>
-    <p class="note"><a id="repo" target="_blank" rel="noopener"></a></p>
+    <p class="note"><a id="repo"></a> · <a href="method.html#cite-this">Cite this</a></p>
   </div>
 </aside>
 <section id="sheet" role="dialog" aria-label="Chokepoint details">
@@ -262,8 +268,8 @@ const CONFIG = {
  "author": "Garrett Mahoney · MS GEOINT, University of Maryland",
  "as_of": "2026-10-31",
  "as_of_text": "Results: 31 Oct 2026 · Trade: 2025 · Events: Oct 2024–Sep 2025",
- "repo_url": "https://github.com/gmahoney-gis/ree-chokepoints",
- "repo_label": "Method and data: the capstone repository",
+ "repo_url": "method.html",
+ "repo_label": "Method, data and limitations",
  "how_to_read": [
   "Each circle is a maritime chokepoint; colour and size show its composite vulnerability score.",
   "Every circle carries its rank (1 = most exposed). Tap a circle, or a name in the list, for details. Zoom in to separate overlapping circles.",
