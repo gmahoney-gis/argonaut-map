@@ -53,6 +53,12 @@
   .leaflet-container { font: inherit; }
   .leaflet-bar a, .box { background: var(--bg); color: var(--text); border-color: var(--grid); }
   .leaflet-bar a:hover { background: var(--grid); color: var(--title); }
+  /* Leaflet colours a focused button near white (#f4f4f4): after a tap or click (focus without :focus-visible)
+     the button keeps its own colours, so the icon shows at once; keyboard focus looks as before. */
+  .leaflet-bar a:focus:not(:focus-visible):not(:hover):not(.leaflet-disabled) { background: var(--bg); color: var(--text); }
+  /* Leaflet also colours a greyed-out button (+ at the highest zoom, - at the lowest) near white: here it keeps
+     the dark background, its icon dimmed to the border colour (3.4:1), also under the pointer. */
+  .leaflet-bar a.leaflet-disabled, .leaflet-bar a.leaflet-disabled:hover { background: var(--bg); color: var(--borders); }
   .fullscreen a { display: flex; align-items: center; justify-content: center; }
   .fullscreen svg { width: 16px; height: 16px; display: block; }
   .box { border: 1px solid var(--grid); border-radius: 6px; padding: 6px 8px; box-shadow: 0 1px 6px rgba(0,0,0,.5); }
@@ -683,7 +689,12 @@ const CONFIG = {
    }
   }
  },
- "list_zoom": 4,
+ "select_zoom": {
+  "wide": 5,
+  "narrow": 5
+ },
+ "select_zoom_return": true,
+ "panel_collapse_short": true,
  "labels": {
   "colour": "#9fb3c2",
   "font_px": {
@@ -920,6 +931,7 @@ const CONFIG = {
     if (!narrow && openId) showDetails(openId);   // wide: an opened panel may now cover the card
   });
   setPanel(!narrow);
+  if (!narrow && map.getSize().y < C.legend_collapse_below_px) setPanel(false);   // panel_collapse_short: a short wide screen
   L.DomEvent.disableClickPropagation(panel);
   L.DomEvent.disableScrollPropagation(panel);
 
@@ -1024,6 +1036,8 @@ const CONFIG = {
     if (narrow) return;
     legendOpen = !s;
     placeLegend();
+    setPanel(!s);                      // panel_collapse_short: the panel follows the legend across the limit
+    if (openId) showDetails(openId);   // fitted again around the panel as it is now
   }
   map.on("resize", checkLegendHeight);   // also fires on rotation and on entering or leaving full screen
   legend.onAdd = () => {
@@ -1143,6 +1157,7 @@ const CONFIG = {
         L.DomEvent.stop(e);              // as Leaflet's own bindPopup: the map's click must not close it
         e.originalEvent._routeClick = true;
         closeDetails();
+        homeView = liftTo = null;      // a route pop-up: the remembered view is forgotten
         const text = esc(C.route.route_popup).replace("{value}", `<b>${usdTight(f.properties.value_usd)}</b>`)
           .replace("{directions}", directionText(f.properties, l, e.latlng));
         const closedLine = closedId ? `<p class="with">${fmt(CL.route_popup_closed, {name: esc(shortName(closedId))})}</p>` : "";
@@ -1648,6 +1663,7 @@ const CONFIG = {
       closingId = null;
       if (switching) setScenario(base);
       closedId = id;
+      homeAgain();                     // the redrawn routes in the remembered view; refreshCard fits the card
       showRoutes().catch(routeError);
       draw(false);
       refreshCard();
@@ -1720,7 +1736,7 @@ const CONFIG = {
     const r = m.getElement().firstChild.offsetHeight / 2 + 2;          // the circle and a little room
     const tx = W / 2, ty = (a.top + (H - a.bottom)) / 2;               // middle of the visible map
     const mb = map.options.maxBounds, snap = map.options.zoomSnap || 0.5;
-    const z0 = map.getZoom(), zMax = map.getMaxZoom();
+    const z0 = map.getZoom() + takeLift(), zMax = map.getMaxZoom();
     // At zoom z: the view's top edge (world pixels) once the north-south pan limit is applied, and where
     // the circle then sits on screen.
     function at(z) {
@@ -1793,6 +1809,7 @@ const CONFIG = {
     const focused = cardFocus();
     if (id !== openId && !how.keep) expanded = false;
     if (how.opener) opener = how.opener;
+    if (how.opener) selectZoom(m);   // a new selection (circle or ranking): zoom in
     if (narrow) {
       map.closePopup();
       cardPopup = null;
@@ -1812,6 +1829,7 @@ const CONFIG = {
       content.innerHTML = details(p).join("");
       cardPopup = L.popup({maxWidth: 320, maxHeight: cardMaxHeight, offset: [0, 7 + anchorY], autoPan: false})
         .setLatLng(m.getLatLng()).setContent(content).openOn(map);
+      L.DomEvent.on(cardPopup.getElement().querySelector(".leaflet-popup-close-button"), "click", () => goHome());
       wireCard();
       // Expanded only when the same card redraws (scenario switch, panel, layout): fitted as after More details,
       // with the usual fitting (zooming in if needed) only where that finds no spot.
@@ -1921,6 +1939,7 @@ const CONFIG = {
   function closeAndReturn() {
     const was = openId, back = opener;
     closeDetails();
+    if (was) goHome();
     if (was) returnFocus(back);
   }
   $("sheet-close").addEventListener("click", closeAndReturn);
@@ -1933,6 +1952,50 @@ const CONFIG = {
   });
   L.DomEvent.disableClickPropagation(sheet);
   L.DomEvent.disableScrollPropagation(sheet);
+  // ---------- Zoom on select (select_zoom) ----------
+  // Tapping a circle or a name in the ranking (or Enter on either) zooms in to at least select_zoom (wide or
+  // narrow), never out, so country names show. The view from before the first selection is remembered;
+  // selecting another chokepoint keeps it. Closing the card (its close button, Escape, a tap on the map) goes
+  // back to it, and so does Close (closing a chokepoint), with the card left open; both only with
+  // select_zoom_return and only if the reader has not moved the map by hand in the meantime. A tap on a route
+  // line forgets the view (its pop-up opens where it was tapped).
+  let homeView = null;               // {center, zoom} before the first selection, or null
+  let handMoved = false;             // the reader dragged or zoomed the map since then
+  let liftTo = null;                 // narrow: the zoom placeAboveSheet starts from on this selection
+  function selectZoom(m) {
+    if (homeView === null) { homeView = {center: map.getCenter(), zoom: map.getZoom()}; handMoved = false; }
+    const z = Math.max(map.getZoom(), C.select_zoom[narrow ? "narrow" : "wide"]);
+    if (narrow) { liftTo = z; return; }   // placeAboveSheet zooms and places the circle in one move
+    const ll = m.getLatLng(), pt = map.latLngToContainerPoint(ll), size = map.getSize();
+    const onScreen = pt.x >= 0 && pt.y >= 0 && pt.x <= size.x && pt.y <= size.y;
+    if (onScreen) map.setZoomAround(ll, z, {animate: false});   // then the card fitting slides it clear
+    else map.setView(ll, z, {animate: false});
+  }
+  function takeLift() {              // how far placeAboveSheet starts above the current zoom (once)
+    const d = liftTo === null ? 0 : Math.max(0, liftTo - map.getZoom());
+    liftTo = null;
+    return d;
+  }
+  const mayReturn = () => homeView !== null && C.select_zoom_return && !handMoved;
+  function goHome() {                // the card was closed: back to the remembered view, then forget it
+    const v = homeView, back = mayReturn();
+    homeView = liftTo = null;
+    if (back) map.setView(v.center, v.zoom, reducedMotion.matches ? {animate: false} : undefined);
+  }
+  function homeAgain() {             // Close: back to the remembered view at once; the card stays open and is
+    if (mayReturn()) map.setView(homeView.center, homeView.zoom, {animate: false});   // fitted again after
+  }
+  // Moves by hand: a drag, a box zoom, the scroll wheel, a double tap or click, a pinch, the keyboard on the
+  // map, the zoom buttons. (The card, panel, controls and pop-ups stop their own wheel and click events.)
+  const byHand = () => { handMoved = true; };
+  map.on("dragstart boxzoomend", byHand);
+  const mapBox = map.getContainer();
+  mapBox.addEventListener("wheel", byHand, {passive: true});
+  mapBox.addEventListener("dblclick", byHand);
+  mapBox.addEventListener("touchstart", e => { if (e.touches.length > 1) byHand(); }, {passive: true});
+  mapBox.addEventListener("keydown", e => { if (e.target === mapBox && /^(Arrow|[-+=_]$)/.test(e.key)) byHand(); });
+  document.addEventListener("click", e => { if (e.target.closest && e.target.closest(".leaflet-control-zoom")) byHand(); }, true);
+  map.on("click", e => { if (!(e.originalEvent && e.originalEvent._routeClick)) goHome(); });
 
   // ---------- Country labels (step 4d) ----------
   // Natural Earth names in a pane of their own that taps go through. A name shows from zoom
@@ -2071,16 +2134,16 @@ const CONFIG = {
   $("ranks").addEventListener("click", e => {
     const b = e.target.closest("button");
     if (!b) return;
-    const m = markers.get(b.dataset.id);
-    const z = Math.max(map.getZoom(), C.list_zoom);
-    if (narrow) {
-      setPanel(false);
-      map.setView(m.getLatLng(), z, {animate: false});
-    } else {                           // wide: zoom round the circle if it is on screen; showDetails moves it clear
-      const pt = map.latLngToContainerPoint(m.getLatLng()), size = map.getSize();
-      if (pt.x >= 0 && pt.y >= 0 && pt.x <= size.x && pt.y <= size.y) map.setZoomAround(m.getLatLng(), z, {animate: false});
-      else map.setView(m.getLatLng(), z, {animate: false});
+    if (C.select_zoom) {               // select_zoom: showDetails zooms
+      if (narrow) setPanel(false);
+      showDetails(b.dataset.id, {opener: {kind: "list", id: b.dataset.id}, keyboard: e.detail === 0});
+      return;
     }
+    // select_zoom null: the circle is brought into view at the current zoom (no zoom); showDetails moves it clear.
+    const m = markers.get(b.dataset.id);
+    if (narrow) setPanel(false);
+    const pt = map.latLngToContainerPoint(m.getLatLng()), size = map.getSize();
+    if (narrow || !(pt.x >= 0 && pt.y >= 0 && pt.x <= size.x && pt.y <= size.y)) map.setView(m.getLatLng(), map.getZoom(), {animate: false});
     showDetails(b.dataset.id, {opener: {kind: "list", id: b.dataset.id}, keyboard: e.detail === 0});   // detail 0: Enter or Space
   });
 
@@ -2097,6 +2160,7 @@ const CONFIG = {
     if (narrow) zoom.remove(); else zoom.addTo(map);   // zoom after the scenario switch, as at load
     if (fsEnabled) { fullscreen.remove(); fullscreen.addTo(map); }   // full screen under the zoom
     setPanel(!narrow);
+    if (!narrow && map.getSize().y < C.legend_collapse_below_px) setPanel(false);   // panel_collapse_short
     legendOpen = legendDefault();
     wasShort = legendShort();
     placeLegend();
