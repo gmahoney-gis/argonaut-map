@@ -1,6 +1,6 @@
 # Argonaut
 
-An interactive web map of maritime chokepoint vulnerability for rare earth trade: 27 straits and canals scored on how exposed 2025 seaborne rare earth trade is to conflict there, and how far ships would detour if one closed.
+An interactive web map of maritime chokepoint vulnerability for rare earth trade: 27 straits and canals scored on how exposed 2025 seaborne rare earth trade is to conflict there, and how far ships would detour if one were blocked.
 
 Live map: https://argonautmap.org/
 

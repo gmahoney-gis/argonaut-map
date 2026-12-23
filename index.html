@@ -267,7 +267,7 @@ const CONFIG = {
  "how_to_read": [
   "Each circle is a maritime chokepoint; colour and size show its composite vulnerability score.",
   "Every circle carries its rank (1 = most exposed). Tap a circle, or a name in the list, for details. Zoom in to separate overlapping circles.",
-  "Switch scenario to see the ranking if ships avoid the Red Sea (Suez and Bab el-Mandeb closed)."
+  "Switch scenario to see the ranking if ships avoid the Red Sea (Suez and Bab el-Mandeb blocked)."
  ],
  "exposure_kinds": [
   [
@@ -280,15 +280,15 @@ const CONFIG = {
   ],
   [
    "No alternative",
-   "how much longer routes get, or whether any sea route is left, if it closes"
+   "how much longer routes get, or whether any sea route is left, if it is blocked"
   ]
  ],
  "red_sea": {
   "title": "Why the Red Sea?",
   "text": [
    "Since late 2023, attacks on merchant ships by Yemen's Houthi movement have led many container ships to avoid the Red Sea and sail around Africa's Cape of Good Hope instead of using the Suez Canal. Container-ship transits of Suez fell by half, from 6,977 in 2023 to 3,351 in 2025, while those rounding the Cape more than tripled (IMF PortWatch). It is the one large real-world diversion away from a chokepoint in the study period.",
-   "Going around the Cape adds about 9 days at sea and US$0.8 million per one-way container-ship voyage in this study (ITF/OECD estimate: 10 days, US$0.85 million). Closing Suez on the map shows a shorter 7.1 days because it closes Suez alone, so some detours go via Panama instead of the Cape.",
-   "The Red Sea crisis button shows the ranking if all rare earth trade that used the Red Sea went around the Cape instead (Suez and Bab el-Mandeb closed). Conflict and detour scores stay the same; Suez falls from 2nd to 13th and Bab el-Mandeb from 7th to 22nd."
+   "Going around the Cape adds about 9 days at sea and US$0.8 million per one-way container-ship voyage in this study (ITF/OECD estimate: 10 days, US$0.85 million). Blocking Suez on the map shows a shorter 7.1 days because it blocks Suez alone, so some detours go via Panama instead of the Cape.",
+   "The Red Sea crisis button shows the ranking if all rare earth trade that used the Red Sea went around the Cape instead (Suez and Bab el-Mandeb blocked). Conflict and detour scores stay the same; Suez falls from 2nd to 13th and Bab el-Mandeb from 7th to 22nd."
   ]
  },
  "caveat": "GDELT places many events at a few cities (e.g. Gaza near Suez; one Crimea point near Kerch).",
@@ -472,8 +472,8 @@ const CONFIG = {
   "zones_label": "Show chokepoint zones",
   "zones_note": "Circles show where a route counts as passing through. Four wide straits use a line drawn across the passage instead."
  },
- "closed_label": "closed",
- "closed_heading": "Closed in this scenario",
+ "closed_label": "blocked",
+ "closed_heading": "Blocked in this scenario",
  "card": {
   "expand": "More details",
   "collapse": "Less",
@@ -485,7 +485,7 @@ const CONFIG = {
   "trade_text": "{value} ({share} of all)",
   "events_label": "Within {ring_km} km",
   "events_text": "{violent} violent events · {tension} tension events",
-  "closes_label": "If it closes",
+  "closes_label": "If it is blocked",
   "closes_none": "No trade affected",
   "closes_longer": "routes {pct}% longer on average",
   "closes_no_alt": "no sea alternative for {share} of affected trade",
@@ -496,38 +496,38 @@ const CONFIG = {
   "no_cost_text": "None: {note}",
   "no_cost_note": "not costed",
   "other_scenario": "rank {rank} of {n}",
-  "other_scenario_closed": "closed; rank {rank} of {n}",
+  "other_scenario_closed": "blocked; rank {rank} of {n}",
   "sensitivity_label": "Rank range in sensitivity tests",
   "sensitivity_text": "{one_min}–{one_max} (one change at a time), {grid_min}–{grid_max} (weights)",
   "under_one_dollar": "under US$1",
-  "close": "Close",
-  "reopen": "Reopen",
-  "close_aria": "Close {name} to shipping and redraw the routes",
-  "reopen_aria": "Reopen {name}",
-  "close_loading": "Closing…",
-  "close_error": "Could not load the routes with {name} closed ({error}).",
+  "close": "Block",
+  "reopen": "Unblock",
+  "close_aria": "Block shipping through {name} and redraw the routes",
+  "reopen_aria": "Unblock {name}",
+  "close_loading": "Blocking…",
+  "close_error": "Could not load the routes with {name} blocked ({error}).",
   "close_preset_note": "Switches to Baseline first.",
-  "close_none": "Closing {name} changes no route: no 2025 rare earth trade passes through it.",
-  "impact_title": "With {name} closed",
+  "close_none": "Blocking {name} changes no route: no 2025 rare earth trade passes through it.",
+  "impact_title": "With {name} blocked",
   "impact_days_label": "Extra days at sea (trade-weighted average)",
   "impact_cost_label": "Extra cost per voyage",
   "impact_rerouted_label": "Trade rerouted",
   "impact_noroute_label": "No sea route left",
   "impact_noalt": "{value} of trade ({pct} of the trade that would need a detour) has no sea route and is not drawn.",
   "impact_portzone": "{value} to or from ports inside the zone ({ports}) is not rerouted and not drawn.",
-  "close_gated_note": "Closed along a line drawn across the strait (tick Show chokepoint zones to see it).",
+  "close_gated_note": "Blocked along a line drawn across the strait (tick Show chokepoint zones to see it).",
   "close_scores_note": "Routes redrawn; scores and ranks are not recomputed.",
   "scroll_hint": "Scroll for details ↓"
  },
  "close": {
   "mode": "v1",
-  "close_how_to_read": "Tap a circle and press Close to see the routes if that chokepoint closes (one at a time; scores are not recomputed).",
-  "close_status": "{name} closed",
-  "close_ranks_heading": "{scenario} ({name} closed; ranks not recomputed)",
-  "route_popup_closed": "With {name} closed.",
+  "close_how_to_read": "Tap a circle and press Block to see the routes if ships cannot pass that chokepoint (one at a time; scores are not recomputed).",
+  "close_status": "{name} blocked",
+  "close_ranks_heading": "{scenario} ({name} blocked; ranks not recomputed)",
+  "route_popup_closed": "With {name} blocked.",
   "close_announce": {
-   "closed": "{name} closed: routes redrawn.",
-   "reopened": "{name} reopened.",
+   "closed": "{name} blocked: routes redrawn.",
+   "reopened": "{name} unblocked.",
    "switched": "Switched to {scenario}."
   },
   "closures": {
@@ -545,19 +545,19 @@ const CONFIG = {
    },
    "chokepoint3": {
     "file": "map/data/closures/routes_closed_chokepoint3.geojson?v=8cb0f8bd0f",
-    "no_route_note": "937 port pairs (US$1.64M of trade, all to or from Samsun, Varna, Burgas, Poti, Batumi and 13 more) have no sea route with Bosporus closed and are not drawn.",
+    "no_route_note": "937 port pairs (US$1.64M of trade, all to or from Samsun, Varna, Burgas, Poti, Batumi and 13 more) have no sea route with Bosporus blocked and are not drawn.",
     "zone_ports": "Ambarli and Istanbul",
     "gated": false
    },
    "chokepoint6": {
     "file": "map/data/closures/routes_closed_chokepoint6.geojson?v=543602f8c5",
-    "no_route_note": "313 port pairs (US$5.41M of trade, all to or from Khalifa Port, Jabal Az Zannah-Ruways, Jebel Ali, Mina Saqr, Bandar-E Pars Terminal and 10 more) have no sea route with Hormuz closed and are not drawn.",
+    "no_route_note": "313 port pairs (US$5.41M of trade, all to or from Khalifa Port, Jabal Az Zannah-Ruways, Jebel Ali, Mina Saqr, Bandar-E Pars Terminal and 10 more) have no sea route with Hormuz blocked and are not drawn.",
     "zone_ports": null,
     "gated": false
    },
    "chokepoint17": {
     "file": "map/data/closures/routes_closed_chokepoint17.geojson?v=93217fc108",
-    "no_route_note": "1,987 port pairs (US$210.7M of trade, all to or from Qinhuangdao, Shougang Jingtang, Tangshan (Jingtang), Tianjin Xin Gang and Huanghua) have no sea route with Bohai closed and are not drawn.",
+    "no_route_note": "1,987 port pairs (US$210.7M of trade, all to or from Qinhuangdao, Shougang Jingtang, Tangshan (Jingtang), Tianjin Xin Gang and Huanghua) have no sea route with Bohai blocked and are not drawn.",
     "zone_ports": null,
     "gated": false
    },
@@ -575,7 +575,7 @@ const CONFIG = {
    },
    "chokepoint28": {
     "file": "map/data/closures/routes_closed_chokepoint28.geojson?v=d387152f6f",
-    "no_route_note": "20 port pairs (US$171 of trade, all to or from Makhachkala) have no sea route with Kerch closed and are not drawn.",
+    "no_route_note": "20 port pairs (US$171 of trade, all to or from Makhachkala) have no sea route with Kerch blocked and are not drawn.",
     "zone_ports": "Kerch",
     "gated": false
    },
@@ -629,7 +629,7 @@ const CONFIG = {
    },
    "chokepoint19": {
     "file": "map/data/closures/routes_closed_chokepoint19.geojson?v=8b4812a64f",
-    "no_route_note": "54 port pairs (US$21.2K of trade, all to or from Panjang) have no sea route with Sunda closed and are not drawn.",
+    "no_route_note": "54 port pairs (US$21.2K of trade, all to or from Panjang) have no sea route with Sunda blocked and are not drawn.",
     "zone_ports": "Banten and Merak Mas Terminal",
     "gated": false
    },
