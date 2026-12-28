@@ -1,0 +1,28 @@
+﻿chokepoint_id,name,baseline_rank,baseline_score,baseline_trade_value_usd,red_sea_rank,red_sea_score,red_sea_trade_value_usd,red_sea_blocked
+chokepoint5,Malacca Strait,1,0.8223,664685268,1,0.8174,474043999,false
+chokepoint1,Suez Canal,2,0.7827,209055619,13,0.4716,0,true
+chokepoint3,Bosporus Strait,3,0.7382,2830285,2,0.7386,2829385,false
+chokepoint6,Strait of Hormuz,4,0.7276,5410148,3,0.7281,5410148,false
+chokepoint17,Bohai Strait,5,0.7141,210720848,4,0.7147,210695863,false
+chokepoint8,Gibraltar Strait,6,0.7072,213807691,5,0.6873,60890626,false
+chokepoint4,Bab el-Mandeb Strait,7,0.6448,209108977,22,0.3336,0,true
+chokepoint28,Kerch Strait,8,0.6371,255,6,0.6373,255,false
+chokepoint2,Panama Canal,9,0.5551,211052713,7,0.5556,211037728,false
+chokepoint9,Dover Strait,10,0.5458,122554584,8,0.5463,122340815,false
+chokepoint23,Windward Passage,11,0.5230,62788462,9,0.5235,62788462,false
+chokepoint11,Taiwan Strait,12,0.4918,817704288,10,0.4918,787440892,false
+chokepoint12,Korea Strait,13,0.4767,357486589,11,0.4773,357486589,false
+chokepoint24,Mona Passage,14,0.4378,22312602,14,0.4407,25939862,false
+chokepoint10,Oresund Strait,15,0.4328,52350892,15,0.4334,52350892,false
+chokepoint22,Yucatan Channel,16,0.4219,124757223,16,0.4224,124853479,false
+chokepoint19,Sunda Strait,17,0.4178,6512398,12,0.4737,197078183,false
+chokepoint18,Torres Strait,18,0.3888,27247145,17,0.3893,27222740,false
+chokepoint15,Lombok Strait,19,0.3840,73123122,18,0.3846,73123122,false
+chokepoint27,Mindoro Strait,20,0.3819,263314,19,0.3823,263314,false
+chokepoint13,Tsugaru Strait,21,0.3440,145190467,20,0.3445,145190467,false
+chokepoint14,Luzon Strait,22,0.3312,78772432,21,0.3370,108976115,false
+chokepoint25,Balabac Strait,23,0.3031,2980351,23,0.2945,1711088,false
+chokepoint20,Makassar Strait,24,0.2352,212843,24,0.2672,1482937,false
+chokepoint16,Ombai Strait,25,0.2147,33848,26,0.1943,9442,false
+chokepoint21,Magellan Strait,26,0.2112,49007,25,0.2153,62073,false
+chokepoint26,Bering Strait,27,0.0089,0,27,0.0089,0,false

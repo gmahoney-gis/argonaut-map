@@ -1,0 +1,100 @@
+﻿file,column,meaning,unit,source
+argonaut_chokepoint_scores.csv,rank,Rank by composite score in the Baseline.,rank (1 = most exposed),Calculated by Argonaut
+argonaut_chokepoint_scores.csv,name,Name of the chokepoint.,text,IMF PortWatch
+argonaut_chokepoint_scores.csv,chokepoint_id,Identifier of the chokepoint in IMF PortWatch; the same in every file.,text,IMF PortWatch
+argonaut_chokepoint_scores.csv,latitude,Latitude of the chokepoint's point on the map.,degrees north (WGS 84),IMF PortWatch chokepoint list; point as used by Argonaut
+argonaut_chokepoint_scores.csv,longitude,Longitude of the chokepoint's point on the map.,degrees east (WGS 84),IMF PortWatch chokepoint list; point as used by Argonaut
+argonaut_chokepoint_scores.csv,score,Composite vulnerability score: the three parts added with one third each.,score from 0 to 1,Calculated by Argonaut
+argonaut_chokepoint_scores.csv,score_volume,"Volume part: trade value on a logarithmic scale, rescaled so the lowest chokepoint is 0 and the highest 1.",score from 0 to 1,Calculated by Argonaut from UN Comtrade
+argonaut_chokepoint_scores.csv,score_conflict,Conflict part: the average of rescaled violence and rescaled tension (each on a logarithmic scale first).,score from 0 to 1,"Calculated by Argonaut from ACLED, IMO GISIS and GDELT"
+argonaut_chokepoint_scores.csv,score_no_alternative,No alternative part: no_alternative_pct rescaled so the lowest chokepoint is 0 and the highest 1.,score from 0 to 1,Calculated by Argonaut
+argonaut_chokepoint_scores.csv,trade_value_usd,Value of the modelled 2025 seaborne rare earth trade passing through the chokepoint in the Baseline.,US dollars,"UN Comtrade, routed by Argonaut"
+argonaut_chokepoint_scores.csv,trade_share_pct,trade_value_usd as a share of all modelled seaborne rare earth trade. The shares add up to more than 100 because a route can pass several chokepoints.,percent,"UN Comtrade, routed by Argonaut"
+argonaut_chokepoint_scores.csv,violent_events_250km,"Violent events within 250 km, 1 Oct 2024 to 30 Sep 2025: ACLED battles, explosions and remote violence, and violence against civilians, plus IMO GISIS piracy and armed robbery where crew were threatened, injured or held.",count of events,"ACLED and IMO GISIS, counted by Argonaut"
+argonaut_chokepoint_scores.csv,tension_events_250km,"Political tension events within 250 km reported in the news, 1 Oct 2024 to 30 Sep 2025, each reported by at least two outlets.",count of events,"GDELT, counted by Argonaut"
+argonaut_chokepoint_scores.csv,detour_extra_distance_pct,"If blocked: average extra distance of the trade that can still go by sea, as a percentage of its original route, larger flows counting for more. Trade to or from ports inside the chokepoint's own zone is not counted. Empty where none of the affected trade has a sea route, or no trade is affected.",percent,Calculated by Argonaut
+argonaut_chokepoint_scores.csv,no_route_share_pct,If blocked: share of the affected trade that has no sea route left. Trade to or from ports inside the chokepoint's own zone is not counted here (see trade_port_in_zone_usd). Empty where no trade is affected.,percent,Calculated by Argonaut
+argonaut_chokepoint_scores.csv,no_alternative_pct,"The No alternative measure before rescaling: detour_extra_distance_pct, with trade that has no sea route counted at a fixed penalty (the highest detour average of any chokepoint). Trade to or from ports inside the chokepoint's own zone is not counted. 0 where no trade is affected.",percent,Calculated by Argonaut
+argonaut_chokepoint_scores.csv,trade_rerouted_usd,If blocked: value of the trade that is sent on a longer sea route.,US dollars,"UN Comtrade, routed by Argonaut"
+argonaut_chokepoint_scores.csv,trade_no_route_usd,If blocked: value of the trade left with no sea route.,US dollars,"UN Comtrade, routed by Argonaut"
+argonaut_chokepoint_scores.csv,trade_port_in_zone_usd,"If blocked: value of the trade to or from ports inside the chokepoint's own zone, which is not rerouted.",US dollars,"UN Comtrade, routed by Argonaut"
+argonaut_chokepoint_scores.csv,extra_days,"If blocked: extra days at sea for one large container ship, averaged over the rerouted trade, larger flows counting for more. Empty where nothing is rerouted (see cost_note).",days,Calculated by Argonaut
+argonaut_chokepoint_scores.csv,extra_days_low,Lower end of extra_days when one cost figure at a time is set to a low and a high value (speed and fuel use together).,days,Calculated by Argonaut
+argonaut_chokepoint_scores.csv,extra_days_high,Upper end of extra_days in the same test.,days,Calculated by Argonaut
+argonaut_chokepoint_scores.csv,extra_cost_per_voyage_usd,"If blocked: extra cost per voyage (ship hire and fuel for the extra days, plus or minus the change in canal tolls), averaged as extra_days.",US dollars,Calculated by Argonaut from the cost sources on the method page
+argonaut_chokepoint_scores.csv,extra_cost_per_voyage_low_usd,Lower end of extra_cost_per_voyage_usd in the same test as extra_days_low.,US dollars,Calculated by Argonaut from the cost sources on the method page
+argonaut_chokepoint_scores.csv,extra_cost_per_voyage_high_usd,Upper end of extra_cost_per_voyage_usd in the same test.,US dollars,Calculated by Argonaut from the cost sources on the method page
+argonaut_chokepoint_scores.csv,holding_cost_usd,"If blocked: cost of the money tied up in the rerouted rare earth cargo during the extra days, 2025 total (value × yearly interest rate × extra days ÷ 365).",US dollars,Calculated by Argonaut from the cost sources on the method page
+argonaut_chokepoint_scores.csv,holding_cost_low_usd,Lower end of holding_cost_usd in the same test as extra_days_low.,US dollars,Calculated by Argonaut from the cost sources on the method page
+argonaut_chokepoint_scores.csv,holding_cost_high_usd,Upper end of holding_cost_usd in the same test.,US dollars,Calculated by Argonaut from the cost sources on the method page
+argonaut_chokepoint_scores.csv,cost_note,Why days and costs are empty: no sea route (no affected trade can be rerouted) or no affected flows (no trade passes). Empty where they are given.,text,Calculated by Argonaut
+argonaut_chokepoint_scores.csv,rank_min_one_change,Best rank in the main ranking and the 18 tests that change one method choice (see argonaut_sensitivity_ranks.csv).,rank,Calculated by Argonaut
+argonaut_chokepoint_scores.csv,rank_max_one_change,Worst rank in the main ranking and the 18 one-change tests.,rank,Calculated by Argonaut
+argonaut_chokepoint_scores.csv,rank_min_weights,Best rank in the 36 sets of weights.,rank,Calculated by Argonaut
+argonaut_chokepoint_scores.csv,rank_max_weights,Worst rank in the 36 sets of weights.,rank,Calculated by Argonaut
+argonaut_scenarios.csv,chokepoint_id,Identifier of the chokepoint in IMF PortWatch; the same in every file.,text,IMF PortWatch
+argonaut_scenarios.csv,name,Name of the chokepoint.,text,IMF PortWatch
+argonaut_scenarios.csv,baseline_rank,Rank in the Baseline: every chokepoint open.,rank (1 = most exposed),Calculated by Argonaut
+argonaut_scenarios.csv,baseline_score,Composite score in the Baseline.,score from 0 to 1,Calculated by Argonaut
+argonaut_scenarios.csv,baseline_trade_value_usd,Value of the modelled 2025 seaborne rare earth trade passing through in the Baseline.,US dollars,"UN Comtrade, routed by Argonaut"
+argonaut_scenarios.csv,red_sea_rank,"Rank in the Red Sea crisis: Suez Canal and Bab el-Mandeb blocked together, their trade sent around the Cape of Good Hope; Volume worked out again, Conflict and No alternative kept from the Baseline.",rank (1 = most exposed),Calculated by Argonaut
+argonaut_scenarios.csv,red_sea_score,Composite score in the Red Sea crisis.,score from 0 to 1,Calculated by Argonaut
+argonaut_scenarios.csv,red_sea_trade_value_usd,Value of the modelled 2025 seaborne rare earth trade passing through in the Red Sea crisis (0 where blocked).,US dollars,"UN Comtrade, routed by Argonaut"
+argonaut_scenarios.csv,red_sea_blocked,true where the chokepoint is blocked in the Red Sea crisis. No chokepoint is blocked in the Baseline.,true / false,Scenario definition
+argonaut_sensitivity_ranks.csv,chokepoint_id,Identifier of the chokepoint in IMF PortWatch; the same in every file.,text,IMF PortWatch
+argonaut_sensitivity_ranks.csv,name,Name of the chokepoint.,text,IMF PortWatch
+argonaut_sensitivity_ranks.csv,rank_main,Rank in the main ranking (the Baseline rank on the map).,rank (1 = most exposed),Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,test_no_log_scale,Rank when trade and event counts are not put on a logarithmic scale before rescaling.,rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,test_conflict_ring_100km,Rank when conflict events are counted within 100 km instead of 250 km.,rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,test_conflict_ring_500km,Rank when conflict events are counted within 500 km instead of 250 km.,rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,test_conflict_density,Rank when conflict is measured as an event density (events weighted by distance) instead of a count within a ring.,rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,test_violence_only,Rank when Conflict is violence only (no GDELT tension).,rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,test_violence_75_tension_25,Rank when Conflict counts violence 75% and tension 25% instead of half each.,rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,test_tension_min_1_source,Rank when a tension event needs only one news outlet instead of two.,rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,test_tension_min_3_sources,Rank when a tension event needs at least three news outlets instead of two.,rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,test_tension_narrow_types,"Rank when tension counts only threats, displays of force, reduced relations and coercion.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,test_fatalities_weighted,Rank when each violent event counts as its fatalities plus one instead of once.,rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,test_all_piracy_incidents,"Rank when every IMO GISIS incident counts, not only those where crew were threatened, injured or held.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,test_nearest_gateway_ports,"Rank when each country's trade goes through one nearest port from the World Port Index instead of being spread over its main ports by PortWatch shares (an earlier, simpler model).",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,test_trade_by_weight,Rank when Volume uses trade weight in kilograms instead of value in dollars.,rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,test_multiplied_parts,Rank when the three parts are multiplied instead of added.,rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,test_no_alternative_by_cost,Rank when No alternative uses the extra cost per voyage instead of the extra distance.,rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,test_highest_single_penalty,Rank when trade with no sea route is given the largest extra distance of any single flow instead of the highest chokepoint average.,rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,test_tension_ring_100km,Rank when tension events alone are counted within 100 km (violence stays at 250 km).,rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,test_without_top_tension_place,Rank when each chokepoint's largest single tension place is left out.,rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume10_conflict10_noalt80,"Rank with the weights Volume 10%, Conflict 10%, No alternative 80% instead of one third each.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume10_conflict20_noalt70,"Rank with the weights Volume 10%, Conflict 20%, No alternative 70% instead of one third each.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume10_conflict30_noalt60,"Rank with the weights Volume 10%, Conflict 30%, No alternative 60% instead of one third each.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume10_conflict40_noalt50,"Rank with the weights Volume 10%, Conflict 40%, No alternative 50% instead of one third each.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume10_conflict50_noalt40,"Rank with the weights Volume 10%, Conflict 50%, No alternative 40% instead of one third each.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume10_conflict60_noalt30,"Rank with the weights Volume 10%, Conflict 60%, No alternative 30% instead of one third each.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume10_conflict70_noalt20,"Rank with the weights Volume 10%, Conflict 70%, No alternative 20% instead of one third each.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume10_conflict80_noalt10,"Rank with the weights Volume 10%, Conflict 80%, No alternative 10% instead of one third each.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume20_conflict10_noalt70,"Rank with the weights Volume 20%, Conflict 10%, No alternative 70% instead of one third each.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume20_conflict20_noalt60,"Rank with the weights Volume 20%, Conflict 20%, No alternative 60% instead of one third each.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume20_conflict30_noalt50,"Rank with the weights Volume 20%, Conflict 30%, No alternative 50% instead of one third each.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume20_conflict40_noalt40,"Rank with the weights Volume 20%, Conflict 40%, No alternative 40% instead of one third each.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume20_conflict50_noalt30,"Rank with the weights Volume 20%, Conflict 50%, No alternative 30% instead of one third each.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume20_conflict60_noalt20,"Rank with the weights Volume 20%, Conflict 60%, No alternative 20% instead of one third each.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume20_conflict70_noalt10,"Rank with the weights Volume 20%, Conflict 70%, No alternative 10% instead of one third each.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume30_conflict10_noalt60,"Rank with the weights Volume 30%, Conflict 10%, No alternative 60% instead of one third each.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume30_conflict20_noalt50,"Rank with the weights Volume 30%, Conflict 20%, No alternative 50% instead of one third each.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume30_conflict30_noalt40,"Rank with the weights Volume 30%, Conflict 30%, No alternative 40% instead of one third each.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume30_conflict40_noalt30,"Rank with the weights Volume 30%, Conflict 40%, No alternative 30% instead of one third each.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume30_conflict50_noalt20,"Rank with the weights Volume 30%, Conflict 50%, No alternative 20% instead of one third each.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume30_conflict60_noalt10,"Rank with the weights Volume 30%, Conflict 60%, No alternative 10% instead of one third each.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume40_conflict10_noalt50,"Rank with the weights Volume 40%, Conflict 10%, No alternative 50% instead of one third each.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume40_conflict20_noalt40,"Rank with the weights Volume 40%, Conflict 20%, No alternative 40% instead of one third each.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume40_conflict30_noalt30,"Rank with the weights Volume 40%, Conflict 30%, No alternative 30% instead of one third each.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume40_conflict40_noalt20,"Rank with the weights Volume 40%, Conflict 40%, No alternative 20% instead of one third each.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume40_conflict50_noalt10,"Rank with the weights Volume 40%, Conflict 50%, No alternative 10% instead of one third each.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume50_conflict10_noalt40,"Rank with the weights Volume 50%, Conflict 10%, No alternative 40% instead of one third each.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume50_conflict20_noalt30,"Rank with the weights Volume 50%, Conflict 20%, No alternative 30% instead of one third each.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume50_conflict30_noalt20,"Rank with the weights Volume 50%, Conflict 30%, No alternative 20% instead of one third each.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume50_conflict40_noalt10,"Rank with the weights Volume 50%, Conflict 40%, No alternative 10% instead of one third each.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume60_conflict10_noalt30,"Rank with the weights Volume 60%, Conflict 10%, No alternative 30% instead of one third each.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume60_conflict20_noalt20,"Rank with the weights Volume 60%, Conflict 20%, No alternative 20% instead of one third each.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume60_conflict30_noalt10,"Rank with the weights Volume 60%, Conflict 30%, No alternative 10% instead of one third each.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume70_conflict10_noalt20,"Rank with the weights Volume 70%, Conflict 10%, No alternative 20% instead of one third each.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume70_conflict20_noalt10,"Rank with the weights Volume 70%, Conflict 20%, No alternative 10% instead of one third each.",rank,Calculated by Argonaut
+argonaut_sensitivity_ranks.csv,weights_volume80_conflict10_noalt10,"Rank with the weights Volume 80%, Conflict 10%, No alternative 10% instead of one third each.",rank,Calculated by Argonaut
