@@ -9,6 +9,63 @@
 <link rel="icon" type="image/svg+xml" href="logo.svg?v=2b5c3ba95c">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=f8e4f2d318">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=ac66636fb1">
+<script>
+(function () {
+  "use strict";
+  // Opening screen (outputs.web.opening): once per browser session; never without sessionStorage.
+  var KEY = "argonaut-opening-shown", d = document.documentElement;
+  try {
+    if (window.sessionStorage.getItem(KEY)) return;
+    window.sessionStorage.setItem(KEY, "1");
+  } catch (e) { return; }              // storage blocked: no opening screen rather than one on every page load
+  ["opening-logo.svg?v=ed0548fe7c", "opening-wordmark.svg?v=5ebd54ab4d"].forEach(function (u) { new Image().src = u; });   // fetched alongside Leaflet
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var total = reduced ? 1000 : 2000, t0 = null, ended = false, swallowUntil = 0;
+  var opts = {capture: true, passive: false}, presses = ["pointerdown", "mousedown", "touchstart", "keydown"];
+  function listen(on) { presses.forEach(function (t) { (on ? window.addEventListener : window.removeEventListener).call(window, t, skip, opts); }); }
+  function end() {
+    if (ended) return;
+    ended = true;
+    d.classList.remove("opening");
+    listen(false);
+    document.removeEventListener("animationstart", onStart, true);
+    document.removeEventListener("animationend", onEnd, true);
+  }
+  function backstop() { window.setTimeout(end, total + 500); }   // should CSS animations not run at all
+  function onStart(e) { if (e.target && e.target.id === "opening" && t0 === null) { t0 = Date.now(); backstop(); } }
+  function onEnd(e) { if (e.target && e.target.id === "opening") end(); }
+  // The press that skips does nothing else: no map selection, no focus move, no shortcut.
+  function skip(e) {
+    if (ended) return;
+    var el = document.getElementById("opening");
+    // Not drawn yet, or already gone from view (its animation has ended, even if end() has not run): the press is the page's.
+    if (!el || window.getComputedStyle(el).visibility === "hidden" || (t0 !== null && Date.now() - t0 > total)) { end(); return; }
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (e.type !== "keydown") swallowUntil = Date.now() + 1000;
+    listen(false);
+    if (reduced) { end(); return; }
+    var o = window.getComputedStyle(el).opacity;
+    el.style.pointerEvents = "none";
+    el.style.animation = "none";
+    el.style.opacity = o;
+    void el.offsetWidth;
+    el.style.transition = "opacity 200ms linear";
+    el.style.opacity = "0";
+    window.setTimeout(end, 200);
+  }
+  function swallow(e) {
+    if (Date.now() < swallowUntil) { e.preventDefault(); e.stopImmediatePropagation(); if (e.type === "click") swallowUntil = 0; }
+  }
+  listen(true);
+  window.addEventListener("click", swallow, true);
+  window.addEventListener("dblclick", swallow, true);
+  document.addEventListener("animationstart", onStart, true);
+  document.addEventListener("animationend", onEnd, true);
+  document.addEventListener("DOMContentLoaded", backstop);
+  d.classList.add("opening");
+})();
+</script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <style>
@@ -229,9 +286,25 @@
   .pp .later p { margin: 0; color: var(--text); }
   .pp .later p + p { margin-top: 3px; }
   .pp .later a { color: var(--route); }
+  /* Opening screen (outputs.web.opening): shown only when the script in <head> marks the page; ended by this
+     animation alone. Decoration only (aria-hidden): screen readers and the page under it are not held up. */
+  #opening { display: none; }
+  html.opening #opening { position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; box-sizing: border-box; padding: 5vh 5vw; overflow: hidden;
+    background: var(--bg); cursor: default; animation: opening-out 2000ms ease forwards; }
+  @keyframes opening-out { 0%, 75% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+  @keyframes opening-cut { to { visibility: hidden; } }
+  @media (prefers-reduced-motion: reduce) { html.opening #opening { animation: opening-cut 1000ms step-end forwards; } }
+  #opening img { display: block; flex: none; height: auto; }
+  #opening .o-logo { width: min(50vh, 60vw); }
+  #opening .o-name { width: min(calc(6.855 * clamp(28px, 8.5vh, 54px)), 80vw); margin-top: 4vh; }
+  @media (max-width: 600px) { #opening .o-name { width: min(260.5px, 80vw); } }
+  @media print { #opening { display: none !important; } }
 </style>
 </head>
 <body>
+<div id="opening" aria-hidden="true"><img class="o-logo" data-src="opening-logo.svg?v=ed0548fe7c" alt="" width="1150" height="1150"><img class="o-name" data-src="opening-wordmark.svg?v=5ebd54ab4d" alt="" width="6855" height="784"></div>
+<script>if (document.documentElement.classList.contains("opening")) [].forEach.call(document.querySelectorAll("#opening img"), function (i) { i.src = i.getAttribute("data-src"); });</script>
 <div id="map" role="application" aria-label="Map of chokepoint vulnerability scores"></div>
 <aside id="panel">
   <header><img class="logo" src="logo.svg?v=2b5c3ba95c" alt="" aria-hidden="true" width="28" height="28">
