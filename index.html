@@ -223,6 +223,12 @@
   .method-top a { display: inline-block; min-height: 24px; line-height: 24px; padding: 0 2px; }
   .method-top .sep { display: inline-block; margin: 0 6px; }
   .method-top a:focus-visible { outline: 2px solid #ffb000; outline-offset: 1px; }
+
+  /* Note on events after the conflict data (outputs.web.later_events): calm, a thin rule in the note colour. */
+  .pp .later { margin: 0 0 8px; padding: 2px 0 2px 8px; border-left: 3px solid var(--note); font-size: 12px; line-height: 1.4; }
+  .pp .later p { margin: 0; color: var(--text); }
+  .pp .later p + p { margin-top: 3px; }
+  .pp .later a { color: var(--route); }
 </style>
 </head>
 <body>
@@ -267,7 +273,7 @@ const CONFIG = {
  "subtitle": "Where 2025 shipping of rare earth elements (REEs) meets conflict and has no easy detour",
  "author": "Garrett Mahoney · MS GEOINT, University of Maryland",
  "as_of": "2026-10-31",
- "as_of_text": "Results: 31 Oct 2026 · Trade: 2025 · Events: Oct 2024–Sep 2025",
+ "as_of_text": "Results: 31 Oct 2026 · Scores use 2025 trade and conflict data from October 2024 to September 2025. Later events are not included.",
  "repo_url": "method.html",
  "repo_label": "Method, data and limitations",
  "how_to_read": [
@@ -748,6 +754,37 @@ const CONFIG = {
   "zones": "map/data/zones.geojson?v=1c7709d231",
   "land": "map/data/land.geojson?v=032ad15f12",
   "labels": "map/data/labels.geojson?v=ec960543ba"
+ },
+ "later_events": {
+  "lead": "Not in this score:",
+  "cards": {
+   "chokepoint6": {
+    "text": "shipping here has been severely disrupted since 28 February 2026. The score uses conflict data from October 2024 to September 2025. Status checked 29 December 2026.",
+    "links": [
+     {
+      "label": "WTO tracker",
+      "url": "https://datalab.wto.org/Strait-of-Hormuz-Trade-Tracker"
+     },
+     {
+      "label": "Maritime security advisory, 24 December",
+      "url": "https://www.ukmto.org/-/media/ukmto/products/jmic_advisory_update_125_24-dec.pdf"
+     }
+    ]
+   },
+   "chokepoint28": {
+    "text": "Russia stopped accepting passage requests on 10 July 2026, then allowed limited grain sailings from late October. A bridge span that fell on 17 November is reported to block the main channel. The score uses conflict data from October 2024 to September 2025. Status checked 29 December 2026.",
+    "links": [
+     {
+      "label": "World Grain, 22 December (Azov grain exports)",
+      "url": "https://www.world-grain.com/articles/23593-dark-clouds-gather-over-russian-grain-sector"
+     },
+     {
+      "label": "Ship Universe",
+      "url": "https://www.shipuniverse.com/news/kerch-bridge-collapse-threatens-sea-of-azov-shipping-as-navigation-arch-falls-into-strait/"
+     }
+    ]
+   }
+  }
  }
 };
 
@@ -1476,6 +1513,15 @@ const CONFIG = {
   // Every label comes from outputs.web.card (K).
   let expanded = false;                // More details open; kept while the same card redraws
   const K = C.card;
+  // Later-events note (outputs.web.later_events): first in the body of each card it names.
+  const LE = C.later_events;
+  function laterNote(p) {
+    const n = LE.cards[p.chokepoint_id];
+    if (!n) return "";
+    const links = n.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}` +
+                                   `<span class="sr-only"> (opens in a new tab)</span></a>`).join(" · ");
+    return `<div class="later" role="note"><p><strong>${esc(LE.lead)}</strong> ${esc(n.text)}</p><p>${links}</p></div>`;
+  }
   // The score line's text: compact without the rank (the heading shows it), expanded with "rank 1 of 27".
   function scoreLine(p) {
     return fmt(expanded ? K.score_expanded : K.score_compact,
@@ -1493,6 +1539,7 @@ const CONFIG = {
     const names = C.exposure_kinds.map(k => k[0]);
     let h = `<div class="minis">${mini(names[0], p[sc.trade], S.route)}${mini(names[1], p.score_conflict, S.highlight)}` +
             `${mini(names[2], p.score_redund, S.redundancy)}</div>`;
+    h = laterNote(p) + h;
     // Step 5 (S3): Close / Reopen (not on a chokepoint the scenario itself closes). With no closure file
     // (Bering) a note stands in place of the button; in another scenario a note says Close switches to the
     // Baseline first; a failed Close leaves its message here.
