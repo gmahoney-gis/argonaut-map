@@ -286,6 +286,15 @@
   .pp .later p { margin: 0; color: var(--text); }
   .pp .later p + p { margin-top: 3px; }
   .pp .later a { color: var(--route); }
+
+  /* Basis for ranking (outputs.web.basis): the texts under the bars and at the top of More details. */
+  .pp .basis { margin: 10px 0 0; padding-top: 8px; border-top: 1px solid #2c4e6c; font-size: 13px; line-height: 1.45; }
+  .pp .basis p { margin: 0 0 6px; }
+  .pp .basis p:last-child { margin-bottom: 0; }
+  .pp .basis .k { display: block; color: #ffc94d; font-size: 12px; }
+  .pp .basis.full { margin-top: 4px; padding-top: 0; border-top: 0; }
+  .pp .basis-figs { margin: 10px 0 0; padding-top: 8px; border-top: 1px solid #2c4e6c; font-size: 13px; font-weight: normal; color: #ffc94d; }
+  .pp .basis-gap { height: 10px; }
   /* Opening screen (outputs.web.opening): shown only when the script in <head> marks the page; ended by this
      animation alone. Decoration only (aria-hidden): screen readers and the page under it are not held up. */
   #opening { display: none; }
@@ -563,8 +572,8 @@ const CONFIG = {
   "expand": "More details",
   "collapse": "Less",
   "heading": "#{rank} · {name}",
-  "score_compact": "Composite score {score} · {scenario}",
-  "score_expanded": "Composite score {score} · rank {rank} of {n} ({scenario})",
+  "score_compact": "Composite score for rare earths {score}",
+  "score_expanded": "Composite score for rare earths {score}",
   "closed_rank": "ranked {rank} of {n} with no trade",
   "trade_label": "Seaborne rare earth trade through it, 2025",
   "trade_text": "{value} ({share} of all)",
@@ -856,6 +865,280 @@ const CONFIG = {
       "url": "https://www.shipuniverse.com/news/kerch-bridge-collapse-threatens-sea-of-azov-shipping-as-navigation-arch-falls-into-strait/"
      }
     ]
+   }
+  }
+ },
+ "basis": {
+  "headings": {
+   "basis": "Basis for ranking",
+   "exposure": "Exposure",
+   "robustness": "Robustness of ranking",
+   "figures": "Supporting figures"
+  },
+  "texts": {
+   "baseline": {
+    "chokepoint5": {
+     "basis": "Alternative routes are 69% longer on average, and it carries the second-largest share of rare earth trade.",
+     "exposure": "About 34% of seaborne rare earth trade. If blocked, rerouting would add about 3 days at sea.",
+     "robustness": "Ranks between 1st and 9th when one method choice is changed."
+    },
+    "chokepoint1": {
+     "basis": "Records the highest conflict score and carries the eighth-largest share of rare earth trade. Most of the recorded events are around Gaza rather than at the canal itself.",
+     "exposure": "About 11% of seaborne rare earth trade. If blocked, rerouting would add about 7 days at sea.",
+     "robustness": "Ranks between 1st and 9th when one method choice is changed."
+    },
+    "chokepoint3": {
+     "basis": "No alternative sea route exists for its trade, and it records the seventh-highest conflict score. The value exposed is low: US$2.83M in 2025.",
+     "exposure": "Less than 1% of seaborne rare earth trade. If blocked, none of this trade could be rerouted by sea.",
+     "robustness": "Ranks between 1st and 6th when one method choice is changed."
+    },
+    "chokepoint6": {
+     "basis": "No alternative sea route exists for its trade. The value exposed is low: US$5.41M in 2025.",
+     "exposure": "Less than 1% of seaborne rare earth trade. If blocked, none of this trade could be rerouted by sea.",
+     "robustness": "Ranks between 2nd and 8th when one method choice is changed."
+    },
+    "chokepoint17": {
+     "basis": "No alternative sea route exists for its trade, and it carries the sixth-largest share of rare earth trade. A low level of nearby conflict limits its ranking.",
+     "exposure": "About 11% of seaborne rare earth trade. If blocked, none of this trade could be rerouted by sea.",
+     "robustness": "Ranks between 1st and 7th when one method choice is changed."
+    },
+    "chokepoint8": {
+     "basis": "Alternative routes are 59% longer on average, and it carries the fourth-largest share of rare earth trade.",
+     "exposure": "About 11% of seaborne rare earth trade. If blocked, rerouting would add about 9 days at sea.",
+     "robustness": "Ranks between 2nd and 13th when one method choice is changed."
+    },
+    "chokepoint4": {
+     "basis": "Records the fourth-highest conflict score and carries the seventh-largest share of rare earth trade. Most of the recorded events are on land in Yemen rather than in the strait itself.",
+     "exposure": "About 11% of seaborne rare earth trade. If blocked, rerouting would add about 7 days at sea.",
+     "robustness": "Ranks between 2nd and 9th when one method choice is changed."
+    },
+    "chokepoint28": {
+     "basis": "No alternative sea route exists for its trade, and it records the third-highest conflict score. A low trade value limits its ranking: US$255 in 2025. Most of the tension events are recorded at a single point in Crimea.",
+     "exposure": "Less than 1% of seaborne rare earth trade. If blocked, none of this trade could be rerouted by sea.",
+     "robustness": "Ranks between 5th and 22nd when one method choice is changed."
+    },
+    "chokepoint2": {
+     "basis": "Carries the fifth-largest share of rare earth trade.",
+     "exposure": "About 11% of seaborne rare earth trade. If blocked, rerouting would add about 7 days at sea.",
+     "robustness": "Ranks between 6th and 12th when one method choice is changed."
+    },
+    "chokepoint9": {
+     "basis": "Records the fifth-highest conflict score and carries the 11th-largest share of rare earth trade. Short alternative routes limit its ranking. Most of the tension events are recorded in London, Paris and Brussels rather than at the strait itself.",
+     "exposure": "About 6% of seaborne rare earth trade. If blocked, rerouting would add about 1 day at sea.",
+     "robustness": "Ranks between 8th and 13th when one method choice is changed."
+    },
+    "chokepoint23": {
+     "basis": "Records the second-highest conflict score. Short alternative routes limit its ranking. Most of the recorded events are in Haiti, chiefly around Port-au-Prince, rather than in the passage itself.",
+     "exposure": "About 3% of seaborne rare earth trade. If blocked, rerouting would add less than a day at sea.",
+     "robustness": "Ranks between 6th and 21st when one method choice is changed."
+    },
+    "chokepoint11": {
+     "basis": "Carries the largest share of rare earth trade. Short alternative routes limit its ranking.",
+     "exposure": "About 42% of seaborne rare earth trade. If blocked, rerouting would add less than a day at sea.",
+     "robustness": "Ranks between 5th and 17th when one method choice is changed."
+    },
+    "chokepoint12": {
+     "basis": "Carries the third-largest share of rare earth trade; the other two components are close to average.",
+     "exposure": "About 18% of seaborne rare earth trade. If blocked, rerouting would add less than a day at sea.",
+     "robustness": "Ranks between 10th and 17th when one method choice is changed."
+    },
+    "chokepoint24": {
+     "basis": "Records the ninth-highest conflict score. Short alternative routes limit its ranking.",
+     "exposure": "About 1% of seaborne rare earth trade. If blocked, rerouting would add less than a day at sea.",
+     "robustness": "Ranks between 11th and 23rd when one method choice is changed."
+    },
+    "chokepoint10": {
+     "basis": "Short alternative routes limit its ranking.",
+     "exposure": "About 3% of seaborne rare earth trade. If blocked, rerouting would add less than a day at sea.",
+     "robustness": "Ranks between 10th and 18th when one method choice is changed."
+    },
+    "chokepoint22": {
+     "basis": "Carries the tenth-largest share of rare earth trade. Short alternative routes limit its ranking.",
+     "exposure": "About 6% of seaborne rare earth trade. If blocked, rerouting would add about 1 day at sea.",
+     "robustness": "Ranks between 12th and 20th when one method choice is changed."
+    },
+    "chokepoint19": {
+     "basis": "Short alternative routes limit its ranking.",
+     "exposure": "Less than 1% of seaborne rare earth trade. If blocked, under 1% of the affected trade would have no sea route; rerouting the rest would add less than a day at sea.",
+     "robustness": "Ranks between 10th and 21st when one method choice is changed."
+    },
+    "chokepoint18": {
+     "basis": "A low level of nearby conflict limits its ranking.",
+     "exposure": "About 1% of seaborne rare earth trade. If blocked, rerouting would add about 2 days at sea.",
+     "robustness": "Ranks between 13th and 24th when one method choice is changed."
+    },
+    "chokepoint15": {
+     "basis": "Short alternative routes and a low level of nearby conflict limit its ranking.",
+     "exposure": "About 4% of seaborne rare earth trade. If blocked, rerouting would add less than a day at sea.",
+     "robustness": "Ranks between 15th and 20th when one method choice is changed."
+    },
+    "chokepoint27": {
+     "basis": "Records the sixth-highest conflict score. Short alternative routes and a low trade value limit its ranking.",
+     "exposure": "Less than 1% of seaborne rare earth trade. If blocked, rerouting would add less than a day at sea.",
+     "robustness": "Ranks between 14th and 24th when one method choice is changed."
+    },
+    "chokepoint13": {
+     "basis": "Carries the ninth-largest share of rare earth trade. Short alternative routes and a low level of nearby conflict limit its ranking.",
+     "exposure": "About 7% of seaborne rare earth trade. If blocked, rerouting would add less than a day at sea.",
+     "robustness": "Ranks between 15th and 22nd when one method choice is changed."
+    },
+    "chokepoint14": {
+     "basis": "Short alternative routes and a low level of nearby conflict limit its ranking.",
+     "exposure": "About 4% of seaborne rare earth trade. If blocked, rerouting would add less than a day at sea.",
+     "robustness": "Ranks between 17th and 23rd when one method choice is changed."
+    },
+    "chokepoint25": {
+     "basis": "Short alternative routes and a low level of nearby conflict limit its ranking.",
+     "exposure": "Less than 1% of seaborne rare earth trade. If blocked, rerouting would add less than a day at sea.",
+     "robustness": "Ranks between 19th and 25th when one method choice is changed."
+    },
+    "chokepoint20": {
+     "basis": "A low level of nearby conflict and short alternative routes limit its ranking.",
+     "exposure": "Less than 1% of seaborne rare earth trade. If blocked, rerouting would add less than a day at sea.",
+     "robustness": "Ranks between 20th and 26th when one method choice is changed."
+    },
+    "chokepoint16": {
+     "basis": "Short alternative routes and a low trade value limit its ranking.",
+     "exposure": "Less than 1% of seaborne rare earth trade. If blocked, rerouting would add less than a day at sea.",
+     "robustness": "Ranks between 24th and 26th when one method choice is changed."
+    },
+    "chokepoint21": {
+     "basis": "Short alternative routes and a low level of nearby conflict limit its ranking.",
+     "exposure": "Less than 1% of seaborne rare earth trade. If blocked, rerouting would add less than a day at sea.",
+     "robustness": "Ranks between 23rd and 26th when one method choice is changed."
+    },
+    "chokepoint26": {
+     "basis": "The absence of rare earth trade and a low level of nearby conflict limit its ranking.",
+     "exposure": "None: no 2025 rare earth trade passes through it.",
+     "robustness": "Ranks 27th whichever method choice is changed."
+    }
+   },
+   "red_sea_diversion": {
+    "chokepoint5": {
+     "basis": "Alternative routes are 69% longer on average, and it carries the second-largest share of rare earth trade.",
+     "exposure": "About 24% of seaborne rare earth trade.",
+     "robustness": null
+    },
+    "chokepoint3": {
+     "basis": "No alternative sea route exists for its trade, and it records the seventh-highest conflict score. The value exposed is low: US$2.83M in 2025.",
+     "exposure": "Less than 1% of seaborne rare earth trade.",
+     "robustness": null
+    },
+    "chokepoint6": {
+     "basis": "No alternative sea route exists for its trade. The value exposed is low: US$5.41M in 2025.",
+     "exposure": "Less than 1% of seaborne rare earth trade.",
+     "robustness": null
+    },
+    "chokepoint17": {
+     "basis": "No alternative sea route exists for its trade, and it carries the fifth-largest share of rare earth trade. A low level of nearby conflict limits its ranking.",
+     "exposure": "About 11% of seaborne rare earth trade.",
+     "robustness": null
+    },
+    "chokepoint8": {
+     "basis": "Alternative routes are 59% longer on average.",
+     "exposure": "About 3% of seaborne rare earth trade.",
+     "robustness": null
+    },
+    "chokepoint28": {
+     "basis": "No alternative sea route exists for its trade, and it records the third-highest conflict score. A low trade value limits its ranking: US$255 in 2025. Most of the tension events are recorded at a single point in Crimea.",
+     "exposure": "Less than 1% of seaborne rare earth trade.",
+     "robustness": null
+    },
+    "chokepoint2": {
+     "basis": "Carries the fourth-largest share of rare earth trade.",
+     "exposure": "About 11% of seaborne rare earth trade.",
+     "robustness": null
+    },
+    "chokepoint9": {
+     "basis": "Records the fifth-highest conflict score and carries the ninth-largest share of rare earth trade. Short alternative routes limit its ranking. Most of the tension events are recorded in London, Paris and Brussels rather than at the strait itself.",
+     "exposure": "About 6% of seaborne rare earth trade.",
+     "robustness": null
+    },
+    "chokepoint23": {
+     "basis": "Records the second-highest conflict score. Short alternative routes limit its ranking. Most of the recorded events are in Haiti, chiefly around Port-au-Prince, rather than in the passage itself.",
+     "exposure": "About 3% of seaborne rare earth trade.",
+     "robustness": null
+    },
+    "chokepoint11": {
+     "basis": "Carries the largest share of rare earth trade. Short alternative routes limit its ranking.",
+     "exposure": "About 41% of seaborne rare earth trade.",
+     "robustness": null
+    },
+    "chokepoint12": {
+     "basis": "Carries the third-largest share of rare earth trade; the other two components are close to average.",
+     "exposure": "About 18% of seaborne rare earth trade.",
+     "robustness": null
+    },
+    "chokepoint24": {
+     "basis": "Records the ninth-highest conflict score. Short alternative routes limit its ranking.",
+     "exposure": "About 1% of seaborne rare earth trade.",
+     "robustness": null
+    },
+    "chokepoint10": {
+     "basis": "Short alternative routes limit its ranking.",
+     "exposure": "About 3% of seaborne rare earth trade.",
+     "robustness": null
+    },
+    "chokepoint22": {
+     "basis": "Carries the eighth-largest share of rare earth trade. Short alternative routes limit its ranking.",
+     "exposure": "About 6% of seaborne rare earth trade.",
+     "robustness": null
+    },
+    "chokepoint19": {
+     "basis": "Carries the sixth-largest share of rare earth trade. Short alternative routes limit its ranking.",
+     "exposure": "About 10% of seaborne rare earth trade.",
+     "robustness": null
+    },
+    "chokepoint18": {
+     "basis": "A low level of nearby conflict limits its ranking.",
+     "exposure": "About 1% of seaborne rare earth trade.",
+     "robustness": null
+    },
+    "chokepoint15": {
+     "basis": "Short alternative routes and a low level of nearby conflict limit its ranking.",
+     "exposure": "About 4% of seaborne rare earth trade.",
+     "robustness": null
+    },
+    "chokepoint27": {
+     "basis": "Records the sixth-highest conflict score. Short alternative routes and a low trade value limit its ranking.",
+     "exposure": "Less than 1% of seaborne rare earth trade.",
+     "robustness": null
+    },
+    "chokepoint13": {
+     "basis": "Carries the seventh-largest share of rare earth trade. Short alternative routes and a low level of nearby conflict limit its ranking.",
+     "exposure": "About 7% of seaborne rare earth trade.",
+     "robustness": null
+    },
+    "chokepoint14": {
+     "basis": "Carries the tenth-largest share of rare earth trade. Short alternative routes and a low level of nearby conflict limit its ranking.",
+     "exposure": "About 6% of seaborne rare earth trade.",
+     "robustness": null
+    },
+    "chokepoint25": {
+     "basis": "Short alternative routes and a low level of nearby conflict limit its ranking.",
+     "exposure": "Less than 1% of seaborne rare earth trade.",
+     "robustness": null
+    },
+    "chokepoint20": {
+     "basis": "A low level of nearby conflict and short alternative routes limit its ranking.",
+     "exposure": "Less than 1% of seaborne rare earth trade.",
+     "robustness": null
+    },
+    "chokepoint16": {
+     "basis": "A low trade value and short alternative routes limit its ranking.",
+     "exposure": "Less than 1% of seaborne rare earth trade.",
+     "robustness": null
+    },
+    "chokepoint21": {
+     "basis": "Short alternative routes and a low level of nearby conflict limit its ranking.",
+     "exposure": "Less than 1% of seaborne rare earth trade.",
+     "robustness": null
+    },
+    "chokepoint26": {
+     "basis": "The absence of rare earth trade and a low level of nearby conflict limit its ranking.",
+     "exposure": "None: no 2025 rare earth trade passes through it.",
+     "robustness": null
+    }
    }
   }
  }
@@ -1595,6 +1878,23 @@ const CONFIG = {
                                    `<span class="sr-only"> (opens in a new tab)</span></a>`).join(" · ");
     return `<div class="later" role="note"><p><strong>${esc(LE.lead)}</strong> ${esc(n.text)}</p><p>${links}</p></div>`;
   }
+  // Basis for ranking (outputs.web.basis): texts worked out by build_web per scenario; none on a blocked chokepoint.
+  const BW = C.basis;
+  function basisTexts(p) {
+    if (closedId === p.chokepoint_id || (scenario.closed && p[scenario.closed])) return null;
+    return (BW.texts[scenario.key] || {})[p.chokepoint_id] || null;
+  }
+  function basisCompact(p) {
+    const t = basisTexts(p);
+    return t ? `<div class="basis"><p><span class="k">${esc(BW.headings.basis)}</span>${esc(t.basis)}</p></div>` : "";
+  }
+  function basisFull(p) {
+    const t = basisTexts(p);
+    if (!t) return "";
+    let h = `<div class="basis full"><p><span class="k">${esc(BW.headings.exposure)}</span>${esc(t.exposure)}</p>`;
+    if (t.robustness) h += `<p><span class="k">${esc(BW.headings.robustness)}</span>${esc(t.robustness)}</p>`;
+    return h + `</div><h4 class="basis-figs">${esc(BW.headings.figures)}</h4>`;
+  }
   // The score line's text: compact without the rank (the heading shows it), expanded with "rank 1 of 27".
   function scoreLine(p) {
     return fmt(expanded ? K.score_expanded : K.score_compact,
@@ -1613,6 +1913,7 @@ const CONFIG = {
     let h = `<div class="minis">${mini(names[0], p[sc.trade], S.route)}${mini(names[1], p.score_conflict, S.highlight)}` +
             `${mini(names[2], p.score_redund, S.redundancy)}</div>`;
     h = laterNote(p) + h;
+    h += basisCompact(p); const body = h; h = "";   // basis: the bars and texts go under the buttons
     // Step 5 (S3): Close / Reopen (not on a chokepoint the scenario itself closes). With no closure file
     // (Bering) a note stands in place of the button; in another scenario a note says Close switches to the
     // Baseline first; a failed Close leaves its message here.
@@ -1633,8 +1934,8 @@ const CONFIG = {
       }
     }
     h += noteBefore + `<div class="actions">${closeButton}<button type="button" data-action="more" aria-expanded="${expanded}" ` +
-         `aria-controls="card-more">${esc(expanded ? K.collapse : K.expand)}</button></div>` + noteAfter + impact;
-    h += `<div class="more" id="card-more"${expanded ? "" : " hidden"}><p class="full">${esc(p.name)}</p><dl>`;
+         `aria-controls="card-more">${esc(expanded ? K.collapse : K.expand)}</button></div>` + noteAfter + impact + `<div class="basis-gap"></div>` + body;
+    h += `<div class="more" id="card-more"${expanded ? "" : " hidden"}>${basisFull(p)}<dl>`;
 
     h += `<dt>${esc(K.trade_label)}</dt><dd>` +
          `${fmt(K.trade_text, {value: usd(p[sc.trade_value]), share: pct(p[sc.trade_share], p[sc.trade_value] > 0)})}</dd>`;
